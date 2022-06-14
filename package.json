@@ -20,6 +20,7 @@
     "@react-navigation/native-stack": "^6.1.0",
     "expo": "~45.0.0",
     "expo-asset": "~8.5.0",
+    "expo-battery": "~6.2.0",
     "expo-constants": "~13.1.1",
     "expo-font": "~10.1.0",
     "expo-linking": "~3.1.0",
@@ -36,6 +37,7 @@
     "react-native-svg": "12.3.0",
     "react-native-web": "0.17.7",
     "socket.io-client": "2.3.0",
+    "twrnc": "^3.3.2",
     "zustand": "^4.0.0-rc.1"
   },
   "devDependencies": {

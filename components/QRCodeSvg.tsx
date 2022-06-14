@@ -6,6 +6,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Path, Rect } from "react-native-svg";
+import tw from "twrnc";
 
 import { useThemeColor } from "./Themed";
 
@@ -13,15 +14,18 @@ const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 const QRCodeSvg: React.FC = (props) => {
   const animation = useSharedValue(-1);
-  animation.value = withRepeat(
-    withTiming(23, {
-      duration: 2000,
-    }),
-    -1,
-    true
-  );
   const animatedProps = useAnimatedProps(() => ({ y: animation.value }));
-  const color = useThemeColor({}, 'text');
+  const color = useThemeColor({ light: tw.color("slate-700"), dark: tw.color("slate-200")}, "text");
+
+  React.useEffect(() => {
+    animation.value = withRepeat(
+      withTiming(23, {
+        duration: 2000,
+      }),
+      -1,
+      true
+    );
+  }, []);
 
   return (
     <Svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {...props}>
@@ -51,7 +55,7 @@ const QRCodeSvg: React.FC = (props) => {
       />
       <AnimatedRect
         animatedProps={animatedProps}
-        fill="#ea3970"
+        fill={tw.color("red-500")}
         width={25}
         height={1.72}
         rx={0.27}
