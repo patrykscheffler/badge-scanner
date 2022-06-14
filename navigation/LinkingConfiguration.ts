@@ -15,14 +15,14 @@ const linking: LinkingOptions<RootStackParamList> = {
     screens: {
       Root: {
         screens: {
-          TabOne: {
+          Scanner: {
             screens: {
-              TabOneScreen: 'one',
+              ScannerScreen: 'scanner',
             },
           },
-          TabTwo: {
+          Chat: {
             screens: {
-              TabTwoScreen: 'two',
+              ChatScreen: 'chat',
             },
           },
         },
