@@ -1,10 +1,11 @@
 import * as React from "react";
 import * as Battery from "expo-battery";
 import { View, Text } from "react-native";
+import { Feather } from "@expo/vector-icons";
+import NetInfo from '@react-native-community/netinfo';
 import tw from "twrnc";
 
 import useStore from "../stores/useStore";
-import { Feather } from "@expo/vector-icons";
 
 const StatusBar: React.FC = () => {
   const isSocketConnection = useStore((state) => state.connected);
@@ -13,15 +14,19 @@ const StatusBar: React.FC = () => {
 
   // Battery listener
   React.useEffect(() => {
-    (async () => {
-      const batteryLevel = await Battery.getBatteryLevelAsync();
-      setBatteryLevel(batteryLevel);
-    })();
-
     const subscription = Battery.addBatteryLevelListener(({ batteryLevel }) =>
       setBatteryLevel(batteryLevel)
     );
     return () => subscription.remove();
+  }, []);
+
+  // Network listener
+  React.useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener(state => {
+      setIsInternetReacable(state.isInternetReachable || false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   return (
@@ -37,12 +42,12 @@ const StatusBar: React.FC = () => {
       <View style={tw`flex flex-row`}>
         <Feather
           style={tw`text-white font-bold`}
-          size="20"
+          size={20}
           name={isSocketConnection ? "cloud" : "cloud-off"}
         />
         <Feather
           style={tw`text-white font-bold ml-2`}
-          size="20"
+          size={20}
           name={isInternetReachable ? "wifi" : "wifi-off"}
         />
       </View>

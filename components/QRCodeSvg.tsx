@@ -7,12 +7,14 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Path, Rect } from "react-native-svg";
 import tw from "twrnc";
+import useStore from "../stores/useStore";
 
 import { useThemeColor } from "./Themed";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 const QRCodeSvg: React.FC = (props) => {
+  const isScanning = useStore(state => state.isScanning);
   const animation = useSharedValue(-1);
   const animatedProps = useAnimatedProps(() => ({ y: animation.value }));
   const color = useThemeColor({ light: tw.color("slate-700"), dark: tw.color("slate-200")}, "text");
@@ -26,6 +28,23 @@ const QRCodeSvg: React.FC = (props) => {
       true
     );
   }, []);
+
+  React.useEffect(() => {
+    if (isScanning) {
+      animation.value = -1;
+      animation.value = withRepeat(
+        withTiming(23, {
+          duration: 2000,
+        }),
+        -1,
+        true
+      );
+    } else {
+      animation.value = withTiming(-1, {
+        duration: 1000,
+      })
+    }
+  }, [isScanning])
 
   return (
     <Svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {...props}>
