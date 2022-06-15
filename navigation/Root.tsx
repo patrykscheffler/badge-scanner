@@ -8,7 +8,6 @@ import useColorScheme from "../hooks/useColorScheme";
 import ScannerScreen from "../screens/ScannerScreen";
 import ChatScreen from "../screens/ChatScreen";
 import { RootTabParamList, RootTabScreenProps } from "../types";
-import { TabBarIcon } from ".";
 
 const BottomTab = createBottomTabNavigator<RootTabParamList>();
 
@@ -63,4 +62,11 @@ export default function Root() {
       />
     </BottomTab.Navigator>
   );
+}
+
+export function TabBarIcon(props: {
+  name: React.ComponentProps<typeof Feather>["name"];
+  color: string;
+}) {
+  return <Feather size={30} style={{ marginBottom: -3 }} {...props} />;
 }

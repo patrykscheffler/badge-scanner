@@ -9,6 +9,7 @@ import useStore from "../stores/useStore";
 
 const StatusBar: React.FC = () => {
   const isSocketConnection = useStore((state) => state.connected);
+  const deviceName = useStore((state) => state.deviceName);
   const [batteryLevel, setBatteryLevel] = React.useState<number | null>(null);
   const [isInternetReachable, setIsInternetReacable] = React.useState(false);
 
@@ -58,7 +59,7 @@ const StatusBar: React.FC = () => {
           ? "No internet connection"
           : ""}
       </Text>
-      <Text style={tw`text-white font-bold`}>D01</Text>
+      <Text style={tw`text-white font-bold`}>{deviceName}</Text>
     </View>
   );
 };

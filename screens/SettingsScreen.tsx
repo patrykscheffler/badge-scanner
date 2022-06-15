@@ -2,8 +2,11 @@ import { StatusBar } from "expo-status-bar";
 import { Platform, View, Text, ScrollView } from "react-native";
 import tw from "twrnc";
 import * as Application from "expo-application";
+import useStore from "../stores/useStore";
 
 const SettingsScreen: React.FC = () => {
+  const deviceName = useStore((state) => state.deviceName);
+
   return (
     <ScrollView style={tw`flex p-4 text-white`}>
       <View style={tw`py-10`}>
@@ -11,7 +14,7 @@ const SettingsScreen: React.FC = () => {
         <SettingsBox>
           <SettingsRow>
             <TextLabel>Device name</TextLabel>
-            <TextValue>IDS01</TextValue>
+            <TextValue>{deviceName}</TextValue>
           </SettingsRow>
           <SettingsRow>
             <TextLabel>Device description</TextLabel>

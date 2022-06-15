@@ -74,10 +74,3 @@ function RootNavigator() {
     </Stack.Navigator>
   );
 }
-
-export function TabBarIcon(props: {
-  name: React.ComponentProps<typeof Feather>["name"];
-  color: string;
-}) {
-  return <Feather size={30} style={{ marginBottom: -3 }} {...props} />;
-}
