@@ -9,7 +9,7 @@ import useStore from "../stores/useStore";
 
 const StatusBar: React.FC = () => {
   const isSocketConnection = useStore((state) => state.connected);
-  const deviceName = useStore((state) => state.deviceName);
+  const deviceName = useStore((state) => state.device?.name);
   const [batteryLevel, setBatteryLevel] = React.useState<number | null>(null);
   const [isInternetReachable, setIsInternetReacable] = React.useState(false);
 

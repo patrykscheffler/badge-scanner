@@ -5,7 +5,7 @@ import * as Application from "expo-application";
 import useStore from "../stores/useStore";
 
 const SettingsScreen: React.FC = () => {
-  const deviceName = useStore((state) => state.deviceName);
+  const device = useStore((state) => state.device);
 
   return (
     <ScrollView style={tw`flex p-4 text-white`}>
@@ -14,11 +14,11 @@ const SettingsScreen: React.FC = () => {
         <SettingsBox>
           <SettingsRow>
             <TextLabel>Device name</TextLabel>
-            <TextValue>{deviceName}</TextValue>
+            <TextValue>{device?.name}</TextValue>
           </SettingsRow>
           <SettingsRow>
             <TextLabel>Device description</TextLabel>
-            <TextValue>Description</TextValue>
+            <TextValue>{device?.description}</TextValue>
           </SettingsRow>
           <SettingsRow>
             <TextLabel>Client version</TextLabel>
