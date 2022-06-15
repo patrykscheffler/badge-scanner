@@ -27,9 +27,9 @@ export default function ScannerScreen({
       <View style={tw`flex flex-row mt-2`}>
         <TouchableOpacity
           style={tw`bg-green-500 hover:bg-blue-700 py-2 px-4 rounded`}
-          onPress={() => navigation.navigate("Modal", { status: "success" })}
+          onPress={() => navigation.navigate("Modal", { status: "positive" })}
         >
-          <Text style={tw`text-white font-bold`}>success</Text>
+          <Text style={tw`text-white font-bold`}>positive</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={tw`bg-yellow-500 ml-2 hover:bg-blue-700 py-2 px-4 rounded`}
@@ -39,9 +39,9 @@ export default function ScannerScreen({
         </TouchableOpacity>
         <TouchableOpacity
           style={tw`bg-red-500 ml-2 hover:bg-blue-700 py-2 px-4 rounded`}
-          onPress={() => navigation.navigate("Modal", { status: "error" })}
+          onPress={() => navigation.navigate("Modal", { status: "forbidden" })}
         >
-          <Text style={tw`text-white font-bold`}>error</Text>
+          <Text style={tw`text-white font-bold`}>forbidden</Text>
         </TouchableOpacity>
       </View>
       <StatusBar />

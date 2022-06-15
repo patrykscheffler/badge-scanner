@@ -18,10 +18,27 @@ export default function Root() {
   return (
     <BottomTab.Navigator
       initialRouteName="Scanner"
-      screenOptions={{
+      screenOptions={({ navigation }) => ({
         tabBarActiveTintColor: Colors[colorScheme].tint,
         tabBarShowLabel: false,
-      }}
+        headerTransparent: true,
+        headerBlurEffect: "regular",
+        headerRight: () => (
+          <Pressable
+            onPress={() => navigation.navigate("Settings")}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.5 : 1,
+            })}
+          >
+            <Feather
+              name="settings"
+              size={25}
+              color={Colors[colorScheme].text}
+              style={{ marginRight: 15 }}
+            />
+          </Pressable>
+        ),
+      })}
     >
       <BottomTab.Screen
         name="Scanner"
@@ -30,21 +47,6 @@ export default function Root() {
           title: "Scanner",
           tabBarIcon: ({ color }) => (
             <TabBarIcon name="user-check" color={color} />
-          ),
-          headerRight: () => (
-            <Pressable
-              onPress={() => navigation.navigate("Settings")}
-              style={({ pressed }) => ({
-                opacity: pressed ? 0.5 : 1,
-              })}
-            >
-              <Feather
-                name="settings"
-                size={25}
-                color={Colors[colorScheme].text}
-                style={{ marginRight: 15 }}
-              />
-            </Pressable>
           ),
         })}
       />

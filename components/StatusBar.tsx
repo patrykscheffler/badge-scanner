@@ -32,7 +32,7 @@ const StatusBar: React.FC = () => {
   return (
     <View
       style={[
-        tw`absolute top-0 w-full h-8 px-4 flex flex-row justify-between items-center`,
+        tw`absolute bottom-0 w-full h-8 px-4 flex flex-row justify-between items-center`,
         tw.style({
           "bg-green-500": isSocketConnection && isInternetReachable,
           "bg-red-500": !isSocketConnection || !isInternetReachable,
