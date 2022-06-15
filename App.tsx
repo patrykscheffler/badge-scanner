@@ -2,13 +2,13 @@ import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import tw, { useAppColorScheme, useDeviceContext } from 'twrnc';
 
 import useCachedResources from './hooks/useCachedResources';
 import useColorScheme from './hooks/useColorScheme';
 import Navigation from './navigation';
 import useStore from './stores/useStore';
 import { initListeners, initSocket } from './socket/socket';
-import tw, { useAppColorScheme, useDeviceContext } from 'twrnc';
 
 export default function App() {
   const setDeviceName = useStore(state => state.setDeviceName);

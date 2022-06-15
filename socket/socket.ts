@@ -1,10 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Constants from "expo-constants";
 import io from "socket.io-client";
 
 import useStore from "../stores/useStore";
 
 export const initSocket = (): SocketIOClient.Socket =>
-  io("http://192.168.50.61:3000/scanner", {
+  io(`${Constants.manifest?.extra?.apiUrl}/scanner`, {
     transports: ["websocket"],
   });
 

@@ -4,8 +4,6 @@ import {
   View,
   Text,
   ScrollView,
-  Switch,
-  Pressable,
   TouchableOpacity,
   useColorScheme,
 } from "react-native";
