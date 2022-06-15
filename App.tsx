@@ -8,13 +8,14 @@ import useColorScheme from './hooks/useColorScheme';
 import Navigation from './navigation';
 import useStore from './stores/useStore';
 import { initListeners, initSocket } from './socket/socket';
-import tw, { useDeviceContext } from 'twrnc';
+import tw, { useAppColorScheme, useDeviceContext } from 'twrnc';
 
 export default function App() {
   const setDeviceName = useStore(state => state.setDeviceName);
   const isLoadingComplete = useCachedResources();
   const colorScheme = useColorScheme();
-  useDeviceContext(tw);
+  useDeviceContext(tw, { withDeviceColorScheme: false });
+  const [appColorScheme, toggleColorScheme, setColorScheme] = useAppColorScheme(tw, colorScheme);
 
   React.useEffect(() => {
     (async () => {
@@ -24,7 +25,8 @@ export default function App() {
       const socket = initSocket();
       initListeners(socket, deviceName);
     })();
-    
+
+    setColorScheme(colorScheme);
   }, []);
 
   if (!isLoadingComplete) {
@@ -33,7 +35,7 @@ export default function App() {
     return (
       <SafeAreaProvider>
         <Navigation colorScheme={colorScheme} />
-        <StatusBar />
+        <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
       </SafeAreaProvider>
     );
   }

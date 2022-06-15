@@ -25,7 +25,7 @@ export default function ModalScreen(props) {
         </Text>
       )}
       {status === "warning" && [
-        <View style={tw`flex flex-row items-center`}>
+        <View key="pl" style={tw`flex flex-row items-center`}>
           <Image
             style={tw`w-8 h-8 mr-5 justify-center`}
             source={require("../assets/images/flags/pl.png")}
@@ -34,7 +34,7 @@ export default function ModalScreen(props) {
             Proszę skontaktuj się z Biurem Akredytacji
           </Text>
         </View>,
-        <View style={tw`flex flex-row items-center mt-5`}>
+        <View key="en" style={tw`flex flex-row items-center mt-5`}>
           <Image
             style={tw`w-8 h-8 mr-5 justify-center`}
             source={require("../assets/images/flags/en.png")}
@@ -43,7 +43,7 @@ export default function ModalScreen(props) {
             Please contact the Accreditation Office
           </Text>
         </View>,
-        <View style={tw`flex flex-row items-center mt-5`}>
+        <View key="ru" style={tw`flex flex-row items-center mt-5`}>
           <Image
             style={tw`w-8 h-8 mr-5 justify-center`}
             source={require("../assets/images/flags/ru.png")}

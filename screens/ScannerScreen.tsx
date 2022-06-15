@@ -1,5 +1,5 @@
 import { Button, TouchableOpacity, View, Text } from "react-native";
-import tw from "twrnc";
+import tw, { useAppColorScheme } from "twrnc";
 
 import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";

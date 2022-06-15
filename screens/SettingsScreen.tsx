@@ -1,11 +1,31 @@
 import { StatusBar } from "expo-status-bar";
-import { Platform, View, Text, ScrollView } from "react-native";
-import tw from "twrnc";
+import {
+  Platform,
+  View,
+  Text,
+  ScrollView,
+  Switch,
+  Pressable,
+  TouchableOpacity,
+  useColorScheme,
+} from "react-native";
+import tw, { useAppColorScheme } from "twrnc";
 import * as Application from "expo-application";
 import useStore from "../stores/useStore";
+import React from "react";
+import { Feather } from "@expo/vector-icons";
 
 const SettingsScreen: React.FC = () => {
   const [event, device] = useStore((state) => [state.event, state.device]);
+  const [theme, setTheme] = useStore((state) => [state.theme, state.setTheme]);
+  const [colorScheme, toggleColorScheme, setColorScheme] =
+    useAppColorScheme(tw);
+  const systemTheme = useColorScheme();
+
+  const onThemeChange = (theme: null | "dark" | "light") => {
+    setTheme(theme);
+    setColorScheme(theme || systemTheme);
+  };
 
   return (
     <ScrollView style={tw`flex p-4 text-white`}>
@@ -30,9 +50,7 @@ const SettingsScreen: React.FC = () => {
         <SettingsBox>
           <SettingsRow>
             <TextLabel>Event name</TextLabel>
-            <TextValue>
-              {event?.name}
-            </TextValue>
+            <TextValue>{event?.name}</TextValue>
           </SettingsRow>
           <SettingsRow>
             <TextLabel>Accredited</TextLabel>
@@ -42,6 +60,46 @@ const SettingsScreen: React.FC = () => {
             <TextLabel>DB updated</TextLabel>
             <TextValue></TextValue>
           </SettingsRow>
+        </SettingsBox>
+
+        <TextHeader>Theme</TextHeader>
+        <SettingsBox>
+          <TouchableOpacity onPress={() => onThemeChange(null)}>
+            <SettingsRow>
+              <TextLabel>System</TextLabel>
+              {theme === null && (
+                <Feather
+                  style={tw`text-black dark:text-white`}
+                  size={16}
+                  name="check"
+                />
+              )}
+            </SettingsRow>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => onThemeChange("light")}>
+            <SettingsRow>
+              <TextLabel>Light</TextLabel>
+              {theme === "light" && (
+                <Feather
+                  style={tw`text-black dark:text-white`}
+                  size={16}
+                  name="check"
+                />
+              )}
+            </SettingsRow>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => onThemeChange("dark")}>
+            <SettingsRow>
+              <TextLabel>Dark</TextLabel>
+              {theme === "dark" && (
+                <Feather
+                  style={tw`text-black dark:text-white`}
+                  size={16}
+                  name="check"
+                />
+              )}
+            </SettingsRow>
+          </TouchableOpacity>
         </SettingsBox>
       </View>
 
