@@ -20,7 +20,7 @@ interface AppState {
 const useStore = create<AppState>()((set) => ({
   connected: false,
   socket: null,
-  isScanning: true,
+  isScanning: false,
   deviceName: null,
   deviceDescription: null,
   device: null,

@@ -1,9 +1,19 @@
 import { StatusBar } from "expo-status-bar";
+import React from "react";
 import { Platform, View, Text, Image } from "react-native";
 import tw from "twrnc";
 
-export default function ModalScreen(props) {
-  const status = props.route?.params?.status;
+const ModalScreen: React.FC = ({ navigation, route }) => {
+  const status = route?.params?.status;
+
+  // Close modal timeout
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      navigation.goBack();
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <View
@@ -53,8 +63,11 @@ export default function ModalScreen(props) {
           </Text>
         </View>,
       ]}
+
       {/* Use a light status bar on iOS to account for the black space above the modal */}
       <StatusBar style={Platform.OS === "ios" ? "light" : "auto"} />
     </View>
   );
-}
+};
+
+export default ModalScreen;

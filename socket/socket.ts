@@ -27,6 +27,7 @@ export const initListeners = (
   socket.on("set_device", async (device: any) => {
     await AsyncStorage.setItem("device_name", device?.name || "");
     useStore.setState({
+      isScanning: true, // TODO: Should be set when db is ready (for test, before db integration)
       device: { name: device?.name, description: device?.description },
       event: device?.event 
     });
