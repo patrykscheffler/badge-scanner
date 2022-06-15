@@ -8,7 +8,10 @@ export const initSocket = (): SocketIOClient.Socket =>
     transports: ["websocket"],
   });
 
-export const initListeners = (socket: SocketIOClient.Socket, deviceName: string | null) => {
+export const initListeners = (
+  socket: SocketIOClient.Socket,
+  deviceName: string | null
+) => {
   socket.on("connect", async () => {
     useStore.setState({ connected: true, socket });
 
@@ -22,6 +25,9 @@ export const initListeners = (socket: SocketIOClient.Socket, deviceName: string 
 
   socket.on("set_device", async (device: any) => {
     await AsyncStorage.setItem("device_name", device?.name || "");
-    useStore.setState({ device: { name: device?.name } });
+    useStore.setState({
+      device: { name: device?.name, description: device?.description },
+      event: device?.event 
+    });
   });
 };

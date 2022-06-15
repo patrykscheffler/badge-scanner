@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { Platform, View, Text } from "react-native";
+import { Platform, View, Text, Image } from "react-native";
 import tw from "twrnc";
 
 export default function ModalScreen(props) {
@@ -16,12 +16,43 @@ export default function ModalScreen(props) {
         }),
       ]}
     >
-      <Text style={tw`text-6 text-center text-white font-bold`}>
-        {status === "positive" && "OK"}
-        {status === "forbidden" && "NO ACCESS"}
-        {status === "warning" && "CONTACT ACCREDITATION OFFICE"}
-      </Text>
-
+      {status === "positive" && (
+        <Text style={tw`text-12 text-center text-white font-bold`}>OK</Text>
+      )}
+      {status === "forbidden" && (
+        <Text style={tw`text-12 text-center text-white font-bold`}>
+          NO ACCESS
+        </Text>
+      )}
+      {status === "warning" && [
+        <View style={tw`flex flex-row items-center`}>
+          <Image
+            style={tw`w-8 h-8 mr-5 justify-center`}
+            source={require("../assets/images/flags/pl.png")}
+          />
+          <Text style={tw`w-3/5 font-bold text-white text-xl`}>
+            Proszę skontaktuj się z Biurem Akredytacji
+          </Text>
+        </View>,
+        <View style={tw`flex flex-row items-center mt-5`}>
+          <Image
+            style={tw`w-8 h-8 mr-5 justify-center`}
+            source={require("../assets/images/flags/en.png")}
+          />
+          <Text style={tw`w-3/5 font-bold text-white text-xl`}>
+            Please contact the Accreditation Office
+          </Text>
+        </View>,
+        <View style={tw`flex flex-row items-center mt-5`}>
+          <Image
+            style={tw`w-8 h-8 mr-5 justify-center`}
+            source={require("../assets/images/flags/ru.png")}
+          />
+          <Text style={tw`w-3/5 font-bold text-white text-xl`}>
+            Пожалуйста, свяжитесь с офисом аккредитации
+          </Text>
+        </View>,
+      ]}
       {/* Use a light status bar on iOS to account for the black space above the modal */}
       <StatusBar style={Platform.OS === "ios" ? "light" : "auto"} />
     </View>

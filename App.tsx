@@ -11,7 +11,7 @@ import { initListeners, initSocket } from './socket/socket';
 import tw, { useDeviceContext } from 'twrnc';
 
 export default function App() {
-  const [deviceName, setDeviceName] = useStore(state => [state.device?.name, state.setDeviceName]);
+  const setDeviceName = useStore(state => state.setDeviceName);
   const isLoadingComplete = useCachedResources();
   const colorScheme = useColorScheme();
   useDeviceContext(tw);

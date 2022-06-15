@@ -5,12 +5,12 @@ import * as Application from "expo-application";
 import useStore from "../stores/useStore";
 
 const SettingsScreen: React.FC = () => {
-  const device = useStore((state) => state.device);
+  const [event, device] = useStore((state) => [state.event, state.device]);
 
   return (
     <ScrollView style={tw`flex p-4 text-white`}>
       <View style={tw`py-10`}>
-        <TextHeader>About app</TextHeader>
+        <TextHeader>App</TextHeader>
         <SettingsBox>
           <SettingsRow>
             <TextLabel>Device name</TextLabel>
@@ -31,16 +31,16 @@ const SettingsScreen: React.FC = () => {
           <SettingsRow>
             <TextLabel>Event name</TextLabel>
             <TextValue>
-              Krajowy Festiwal Polskiej Piosenki - Opole 2022
+              {event?.name}
             </TextValue>
           </SettingsRow>
           <SettingsRow>
             <TextLabel>Accredited</TextLabel>
-            <TextValue>1242</TextValue>
+            <TextValue></TextValue>
           </SettingsRow>
           <SettingsRow>
             <TextLabel>DB updated</TextLabel>
-            <TextValue>12.06.2022 10:23</TextValue>
+            <TextValue></TextValue>
           </SettingsRow>
         </SettingsBox>
       </View>
