@@ -17,7 +17,7 @@ const QRCodeSvg: React.FC = (props) => {
   const isScanning = useStore(state => state.isScanning);
   const animation = useSharedValue(-1);
   const animatedProps = useAnimatedProps(() => ({ y: animation.value }));
-  const color = useThemeColor({ light: tw.color("slate-700"), dark: tw.color("slate-200")}, "text");
+  const color = useThemeColor({ light: tw.color("neutral-700"), dark: tw.color("neutral-200")}, "text");
 
   React.useEffect(() => {
     animation.value = withRepeat(

@@ -24,31 +24,26 @@ export default function ScannerScreen({
       >
         <Text style={tw`text-white font-bold`}>Turn {isScanning ? "OFF" : "ON"}</Text>
       </TouchableOpacity>
-      <Button
-        title="test"
-        onPress={() => {
-          if (!socket) return;
-          socket.emit("test");
-        }}
-      />
-      <TouchableOpacity
-        style={tw`bg-green-500 my-2 hover:bg-blue-700 py-2 px-4 rounded`}
-        onPress={() => navigation.navigate("Modal", { status: "success" })}
-      >
-        <Text style={tw`text-white font-bold`}>Scan success</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={tw`bg-yellow-500 my-2 hover:bg-blue-700 py-2 px-4 rounded`}
-        onPress={() => navigation.navigate("Modal", { status: "warning" })}
-      >
-        <Text style={tw`text-white font-bold`}>Scan warning</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={tw`bg-red-500 my-2 hover:bg-blue-700 py-2 px-4 rounded`}
-        onPress={() => navigation.navigate("Modal", { status: "error" })}
-      >
-        <Text style={tw`text-white font-bold`}>Scan error</Text>
-      </TouchableOpacity>
+      <View style={tw`flex flex-row mt-2`}>
+        <TouchableOpacity
+          style={tw`bg-green-500 hover:bg-blue-700 py-2 px-4 rounded`}
+          onPress={() => navigation.navigate("Modal", { status: "success" })}
+        >
+          <Text style={tw`text-white font-bold`}>success</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={tw`bg-yellow-500 ml-2 hover:bg-blue-700 py-2 px-4 rounded`}
+          onPress={() => navigation.navigate("Modal", { status: "warning" })}
+        >
+          <Text style={tw`text-white font-bold`}>warning</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={tw`bg-red-500 ml-2 hover:bg-blue-700 py-2 px-4 rounded`}
+          onPress={() => navigation.navigate("Modal", { status: "error" })}
+        >
+          <Text style={tw`text-white font-bold`}>error</Text>
+        </TouchableOpacity>
+      </View>
       <StatusBar />
     </View>
   );

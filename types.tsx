@@ -15,7 +15,8 @@ declare global {
 
 export type RootStackParamList = {
   Root: NavigatorScreenParams<RootTabParamList> | undefined;
-  Modal: undefined;
+  Modal: NavigatorScreenParams<{}>;
+  Settings: undefined;
   NotFound: undefined;
 };
 
