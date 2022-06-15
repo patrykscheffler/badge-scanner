@@ -8,12 +8,9 @@ export const initSocket = (): SocketIOClient.Socket =>
     transports: ["websocket"],
   });
 
-export const initListeners = (socket: SocketIOClient.Socket) => {
+export const initListeners = (socket: SocketIOClient.Socket, deviceName: string | null) => {
   socket.on("connect", async () => {
     useStore.setState({ connected: true, socket });
-
-    const deviceName = await AsyncStorage.getItem("device_name");
-    useStore.setState({ device: { name: deviceName } });
 
     socket.emit("introduce", deviceName);
   });

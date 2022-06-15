@@ -20,10 +20,11 @@ export default function App() {
     (async () => {
       const deviceName = await AsyncStorage.getItem("device_name");
       setDeviceName(deviceName);
+
+      const socket = initSocket();
+      initListeners(socket, deviceName);
     })();
     
-    const socket = initSocket();
-    initListeners(socket);
   }, []);
 
   if (!isLoadingComplete) {
