@@ -1,5 +1,8 @@
-import { TouchableOpacity, View, Text } from "react-native";
 import tw from "twrnc";
+import React from "react";
+import { Audio } from "expo-av";
+import { BarCodeScanner } from "expo-barcode-scanner";
+import { TouchableOpacity, View, Text, StyleSheet } from "react-native";
 
 import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
@@ -9,22 +12,72 @@ import StatusBar from "../components/StatusBar";
 export default function ScannerScreen({
   navigation,
 }: RootTabScreenProps<"Scanner">) {
-  const device = useStore((state) => state.device);
-  const isScanning = useStore((state) => state.isScanning);
+  const [hasPermission, setHasPermission] = React.useState<boolean | null>(
+    null
+  );
+  const [lastScan, setLastScan] = React.useState<string | null>(null);
+  const [sound, setSound] = React.useState<Audio.Sound>();
+
+  // const isScanning = useStore((state) => state.isScanning);
   const connected = useStore((state) => state.connected);
+  const device = useStore((state) => state.device);
+
+  const isScanning = true;
+
+  React.useEffect(() => {
+    (async () => {
+      const { status } = await BarCodeScanner.requestPermissionsAsync();
+      setHasPermission(status === "granted");
+    })();
+  }, []);
+
+  React.useEffect(() => {
+    if (!lastScan) return;
+
+    // Handle qr code scan
+    playSound();
+    navigation.navigate("Modal", { status: "forbidden" });
+
+    // Clear value to allow scanning the same badge again
+    const timer = setTimeout(() => {
+      setLastScan(null);
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [lastScan]);
+
+  const handleBarCodeScanned = ({ data }) => {
+    setLastScan(data);
+  };
+
+  const playSound = async () => {
+    const { sound } = await Audio.Sound.createAsync(
+      require("../assets/sounds/beep-sound.mp3")
+    );
+    setSound(sound);
+
+    await sound.playAsync();
+  };
 
   return (
     <View style={tw`flex-1 items-center justify-center`}>
       {isScanning && (
         <>
+          {/* Test scanning */}
+          <BarCodeScanner
+            onBarCodeScanned={handleBarCodeScanned}
+            barCodeTypes={[BarCodeScanner.Constants.BarCodeType.qr]}
+            style={StyleSheet.absoluteFillObject}
+          />
+
           <QRCodeSvg style={{ width: 200, height: 220 }} />
 
-          {/* Test buttons, beofore scanning is available */}
+          {/* Test buttons */}
           <View style={tw`flex flex-row mt-2`}>
             <TouchableOpacity
               style={tw`bg-green-500 hover:bg-blue-700 py-2 px-4 rounded`}
               onPress={() =>
-                navigation.navigate("Modal", { status: "positive" })
+                navigation.navigate("Modal", { status: "forbidden" })
               }
             >
               <Text style={tw`text-white font-bold`}>positive</Text>
