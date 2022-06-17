@@ -92,7 +92,7 @@ export default function ScannerScreen({
           <QRCodeSvg style={{ width: 200, height: 220 }} />
 
           {/* Test buttons */}
-          <View style={tw`flex flex-row mt-2`}>
+          {/* <View style={tw`flex flex-row mt-2`}>
             <TouchableOpacity
               style={tw`bg-green-500 hover:bg-blue-700 py-2 px-4 rounded`}
               onPress={() =>
@@ -117,7 +117,7 @@ export default function ScannerScreen({
             >
               <Text style={tw`text-white font-bold`}>forbidden</Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
         </>
       )}
 

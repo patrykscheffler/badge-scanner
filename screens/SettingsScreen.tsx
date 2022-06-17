@@ -12,7 +12,7 @@ import * as Application from "expo-application";
 import useStore from "../stores/useStore";
 import React from "react";
 import { Feather } from "@expo/vector-icons";
-import { format } from "date-fns/esm";
+import { format, parseISO } from "date-fns";
 
 const SettingsScreen: React.FC = () => {
   const [event, device, database] = useStore((state) => [
@@ -61,7 +61,15 @@ const SettingsScreen: React.FC = () => {
           </SettingsRow>
           <SettingsRow>
             <TextLabel>Last sync</TextLabel>
-            <TextValue>{database?.lastUpdate && format(database?.lastUpdate, "dd.MM.yy H:mm")}</TextValue>
+            <TextValue>
+              {database?.lastUpdate &&
+                format(
+                  typeof database.lastUpdate === "string"
+                    ? parseISO(database.lastUpdate)
+                    : database?.lastUpdate,
+                  "dd.MM.yy H:mm"
+                )}
+            </TextValue>
           </SettingsRow>
         </SettingsBox>
 
