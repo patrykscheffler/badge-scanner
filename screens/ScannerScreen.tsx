@@ -50,6 +50,14 @@ export default function ScannerScreen({
     setLastScan(data);
   };
 
+  React.useEffect(() => {
+    return sound
+      ? () => {
+          sound.unloadAsync();
+        }
+      : undefined;
+  }, [sound]);
+
   const playSound = async () => {
     const { sound } = await Audio.Sound.createAsync(
       require("../assets/sounds/beep-sound.mp3")
@@ -77,7 +85,7 @@ export default function ScannerScreen({
             <TouchableOpacity
               style={tw`bg-green-500 hover:bg-blue-700 py-2 px-4 rounded`}
               onPress={() =>
-                navigation.navigate("Modal", { status: "forbidden" })
+                navigation.navigate("Modal", { status: "positive" })
               }
             >
               <Text style={tw`text-white font-bold`}>positive</Text>
