@@ -8,6 +8,7 @@ import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
+import { clearDatase, getBadge } from "../database/db";
 
 export default function ScannerScreen({
   navigation,
@@ -18,11 +19,12 @@ export default function ScannerScreen({
   const [lastScan, setLastScan] = React.useState<string | null>(null);
   const [sound, setSound] = React.useState<Audio.Sound>();
 
-  // const isScanning = useStore((state) => state.isScanning);
+  const isScanning = useStore((state) => state.isScanning);
   const connected = useStore((state) => state.connected);
   const device = useStore((state) => state.device);
+  const socket = useStore((state) => state.socket);
 
-  const isScanning = true;
+  // const isScanning = true;
 
   React.useEffect(() => {
     (async () => {
@@ -34,9 +36,18 @@ export default function ScannerScreen({
   React.useEffect(() => {
     if (!lastScan) return;
 
+    (async () => {
+      const badge = await getBadge(lastScan);
+      playSound();
+
+      let status = "forbidden";
+      if (badge?.accreditation === 1) status = "positive";
+      else if (badge?.accreditation === 4) status = "warning";
+
+      navigation.navigate("Modal", { status });
+    })();
+
     // Handle qr code scan
-    playSound();
-    navigation.navigate("Modal", { status: "forbidden" });
 
     // Clear value to allow scanning the same badge again
     const timer = setTimeout(() => {

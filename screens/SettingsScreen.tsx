@@ -12,9 +12,14 @@ import * as Application from "expo-application";
 import useStore from "../stores/useStore";
 import React from "react";
 import { Feather } from "@expo/vector-icons";
+import { format } from "date-fns/esm";
 
 const SettingsScreen: React.FC = () => {
-  const [event, device] = useStore((state) => [state.event, state.device]);
+  const [event, device, database] = useStore((state) => [
+    state.event,
+    state.device,
+    state.database,
+  ]);
   const [theme, setTheme] = useStore((state) => [state.theme, state.setTheme]);
   const [colorScheme, toggleColorScheme, setColorScheme] =
     useAppColorScheme(tw);
@@ -51,12 +56,12 @@ const SettingsScreen: React.FC = () => {
             <TextValue>{event?.name}</TextValue>
           </SettingsRow>
           <SettingsRow>
-            <TextLabel>Accredited</TextLabel>
-            <TextValue></TextValue>
+            <TextLabel>Badges</TextLabel>
+            <TextValue>{database?.badges}</TextValue>
           </SettingsRow>
           <SettingsRow>
-            <TextLabel>DB updated</TextLabel>
-            <TextValue></TextValue>
+            <TextLabel>Last sync</TextLabel>
+            <TextValue>{database?.lastUpdate && format(database?.lastUpdate, "dd.MM.yy H:mm")}</TextValue>
           </SettingsRow>
         </SettingsBox>
 

@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import io from "socket.io-client";
 
+import { clearDatase, updateDatabase } from "../database/db";
 import useStore from "../stores/useStore";
 
 export const initSocket = (): SocketIOClient.Socket =>
@@ -25,11 +26,18 @@ export const initListeners = (
   });
 
   socket.on("set_device", async (device: any) => {
+    const currentEvent = useStore.getState().event;
+    if (currentEvent?.name !== device?.event?.name) {
+      clearDatase();
+    }
     await AsyncStorage.setItem("device_name", device?.name || "");
     useStore.setState({
-      isScanning: true, // TODO: Should be set when db is ready (for test, before db integration)
       device: { name: device?.name, description: device?.description },
-      event: device?.event 
+      event: device?.event,
     });
+  });
+
+  socket.on("database", (database: any) => {
+    updateDatabase(database);
   });
 };

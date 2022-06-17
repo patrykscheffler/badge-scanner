@@ -16,6 +16,10 @@ interface AppState {
     main_color?: string;
     font_color?: string;
   } | null;
+  database?: {
+    lastUpdate?: Date;
+    badges?: number; 
+  },
   setIsScanning: (value: boolean) => void;
   setDeviceName: (value: string | null) => void;
   setTheme: (value: null | "light" | "dark") => void;
@@ -40,7 +44,8 @@ const useStore = create<AppState>()(
       partialize: (state) => ({
         device: state.device,
         event: state.event,
-        theme: state.theme
+        theme: state.theme,
+        database: state.database,
       })
     }
   )
