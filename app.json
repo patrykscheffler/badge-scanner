@@ -3,6 +3,7 @@
     "name": "badge-scanner",
     "slug": "badge-scanner",
     "version": "1.0.0",
+    "owner": "identi",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
@@ -13,7 +14,8 @@
       "backgroundColor": "#ffffff"
     },
     "updates": {
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/b5add87c-fbb7-4d22-9c61-3b38be17be14"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -29,6 +31,14 @@
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b5add87c-fbb7-4d22-9c61-3b38be17be14"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }

@@ -45,10 +45,12 @@ const StatusBar: React.FC = () => {
     <View style={tw`absolute bottom-0 w-full`}>
       {event && (
         <View
-          style={tw`bg-[${event?.main_color}] h-8 px-4 flex flex-row justify-center items-center`}
+          style={tw`bg-[${
+            event.main_color || "#2733D5"
+          }] h-8 px-4 flex flex-row justify-center items-center`}
         >
-          <Text style={tw`text-[${event?.font_color}] font-bold`}>
-            {event?.name}
+          <Text style={tw`text-[${event.font_color || "#ffffff"}] font-bold`}>
+            {event.name}
           </Text>
         </View>
       )}

@@ -18,8 +18,8 @@ interface AppState {
   } | null;
   database?: {
     lastUpdate?: Date;
-    badges?: number; 
-  },
+    badges?: number;
+  };
   setIsScanning: (value: boolean) => void;
   setDeviceName: (value: string | null) => void;
   setTheme: (value: null | "light" | "dark") => void;
@@ -46,7 +46,7 @@ const useStore = create<AppState>()(
         event: state.event,
         theme: state.theme,
         database: state.database,
-      })
+      }),
     }
   )
 );
