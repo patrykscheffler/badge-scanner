@@ -13,7 +13,7 @@ interface AppState {
   } | null;
   event?: {
     name: string;
-    main_color?: string;
+    color?: string;
     font_color?: string;
   } | null;
   database?: {
