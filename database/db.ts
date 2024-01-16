@@ -13,6 +13,8 @@ export const prepareDatabase = () => {
 };
 
 export const updateDatabase = (database: any[]) => {
+  if (!database) return;
+
   const values = database
     .map(({ hash, accreditation }) => `("${hash}", ${accreditation})`)
     .join(",");
@@ -55,7 +57,7 @@ export const clearDatase = () => {
     (error, result) => {
       useStore.setState({
         database: { lastUpdate: new Date(), badges: 0 },
-      })
+      });
     }
   );
 };
