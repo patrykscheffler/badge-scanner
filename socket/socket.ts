@@ -6,7 +6,7 @@ import { clearDatase, updateDatabase } from "../database/db";
 import useStore from "../stores/useStore";
 
 export const initSocket = (): SocketIOClient.Socket =>
-  io(`${Constants.manifest?.extra?.apiUrl}/scanner`, {
+  io(`${Constants.expoConfig?.extra?.apiUrl}/scanner`, {
     transports: ["websocket"],
   });
 
