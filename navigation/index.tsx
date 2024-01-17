@@ -45,29 +45,29 @@ function RootNavigator() {
         component={NotFoundScreen}
         options={{ title: "Oops!" }}
       />
-      <Stack.Group screenOptions={{ presentation: "modal" }}>
+      {/* <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={({ navigation }) => ({
+          // headerTransparent: true,
+          // headerBlurEffect: "regular",
+          headerLeft: () => (
+            <Pressable
+              onPress={() => navigation.goBack()}
+              style={({ pressed }) => ({
+                opacity: pressed ? 0.5 : 1,
+              })}
+            >
+              <Text style={tw`font-bold dark:text-white`}>OK</Text>
+            </Pressable>
+          ),
+        })}
+      /> */}
+      <Stack.Group screenOptions={{ presentation: "transparentModal" }}>
         <Stack.Screen
           name="Modal"
           component={ModalScreen}
           options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="Settings"
-          component={SettingsScreen}
-          options={({ navigation }) => ({
-            headerTransparent: true,
-            headerBlurEffect: "regular",
-            headerLeft: () => (
-              <Pressable
-                onPress={() => navigation.goBack()}
-                style={({ pressed }) => ({
-                  opacity: pressed ? 0.5 : 1,
-                })}
-              >
-                <Text style={tw`font-bold dark:text-white`}>OK</Text>
-              </Pressable>
-            ),
-          })}
         />
       </Stack.Group>
     </Stack.Navigator>
