@@ -31,8 +31,8 @@ const SettingsScreen: React.FC = () => {
   };
 
   return (
-    <ScrollView style={tw`flex p-4 text-white`}>
-      <View style={tw`py-10`}>
+    <ScrollView style={tw`flex text-white`}>
+      <View style={tw`px-4 pb-4`}>
         <TextHeader>App</TextHeader>
         <SettingsBox>
           <SettingsRow>
@@ -115,7 +115,7 @@ const SettingsScreen: React.FC = () => {
       </View>
 
       {/* Use a light status bar on iOS to account for the black space above the modal */}
-      <StatusBar style={Platform.OS === "ios" ? "light" : "auto"} />
+      {/* <StatusBar style={Platform.OS === "ios" ? "light" : "auto"} /> */}
     </ScrollView>
   );
 };

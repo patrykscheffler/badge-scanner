@@ -8,6 +8,7 @@ import useColorScheme from "../hooks/useColorScheme";
 import ScannerScreen from "../screens/ScannerScreen";
 import ChatScreen from "../screens/ChatScreen";
 import { RootTabParamList, RootTabScreenProps } from "../types";
+import SettingsScreen from "../screens/SettingsScreen";
 
 const BottomTab = createBottomTabNavigator<RootTabParamList>();
 
@@ -20,23 +21,23 @@ export default function Root() {
       screenOptions={({ navigation }) => ({
         tabBarActiveTintColor: Colors[colorScheme].tint,
         tabBarShowLabel: false,
-        headerTransparent: true,
+        // headerTransparent: true,
         headerBlurEffect: "regular",
-        headerRight: () => (
-          <Pressable
-            onPress={() => navigation.navigate("Settings")}
-            style={({ pressed }) => ({
-              opacity: pressed ? 0.5 : 1,
-            })}
-          >
-            <Feather
-              name="settings"
-              size={25}
-              color={Colors[colorScheme].text}
-              style={{ marginRight: 15 }}
-            />
-          </Pressable>
-        ),
+        // headerRight: () => (
+        //   <Pressable
+        //     onPress={() => navigation.navigate("Settings")}
+        //     style={({ pressed }) => ({
+        //       opacity: pressed ? 0.5 : 1,
+        //     })}
+        //   >
+        //     <Feather
+        //       name="settings"
+        //       size={25}
+        //       color={Colors[colorScheme].text}
+        //       style={{ marginRight: 15 }}
+        //     />
+        //   </Pressable>
+        // ),
       })}
     >
       <BottomTab.Screen
@@ -44,12 +45,23 @@ export default function Root() {
         component={ScannerScreen}
         options={({ navigation }: RootTabScreenProps<"Scanner">) => ({
           title: "Scanner",
+          headerTransparent: true,
           tabBarIcon: ({ color }) => (
             <TabBarIcon name="user-check" color={color} />
           ),
         })}
       />
       <BottomTab.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={({ navigation }: RootTabScreenProps<"Settings">) => ({
+          title: "Settings",
+          tabBarIcon: ({ color }) => (
+            <TabBarIcon name="settings" color={color} />
+          ),
+        })}
+      />
+      {/* <BottomTab.Screen
         name="Chat"
         component={ChatScreen}
         options={{
@@ -59,7 +71,7 @@ export default function Root() {
             <TabBarIcon name="message-square" color={color} />
           ),
         }}
-      />
+      /> */}
     </BottomTab.Navigator>
   );
 }

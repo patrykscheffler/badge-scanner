@@ -8,7 +8,7 @@ import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { clearDatase, getBadge } from "../database/db";
+import { getBadge } from "../database/db";
 
 export default function ScannerScreen({
   navigation,
@@ -22,16 +22,22 @@ export default function ScannerScreen({
   const isScanning = useStore((state) => state.isScanning);
   const connected = useStore((state) => state.connected);
   const device = useStore((state) => state.device);
-  const socket = useStore((state) => state.socket);
 
-  // const isScanning = true;
+  const showCamera = isScanning && hasPermission;
 
   React.useEffect(() => {
-    (async () => {
-      const { status } = await BarCodeScanner.requestPermissionsAsync();
-      setHasPermission(status === "granted");
-    })();
-  }, []);
+    const unsubscribe = navigation.addListener("focus", () => {
+      setLastScan(null);
+      setHasPermission(false);
+      (async () => {
+        const { status } = await BarCodeScanner.requestPermissionsAsync();
+        setHasPermission(status === "granted");
+      })();
+    });
+
+    // Return the function to unsubscribe from the event so it gets removed on unmount
+    return unsubscribe;
+  }, [navigation]);
 
   React.useEffect(() => {
     if (!lastScan) return;
@@ -58,7 +64,8 @@ export default function ScannerScreen({
   }, [lastScan]);
 
   const handleBarCodeScanned = ({ data }) => {
-    setLastScan(data);
+    const scan = data?.match(/\/g\/([^/]+)$/)?.[1];
+    setLastScan(scan);
   };
 
   React.useEffect(() => {
@@ -80,9 +87,8 @@ export default function ScannerScreen({
 
   return (
     <View style={tw`flex-1 items-center justify-center`}>
-      {isScanning && (
+      {showCamera && (
         <>
-          {/* Test scanning */}
           <BarCodeScanner
             onBarCodeScanned={handleBarCodeScanned}
             barCodeTypes={[BarCodeScanner.Constants.BarCodeType.qr]}
@@ -121,7 +127,7 @@ export default function ScannerScreen({
         </>
       )}
 
-      {!isScanning && (
+      {!showCamera && (
         <>
           <Text style={tw`text-2xl font-bold text-black dark:text-white`}>
             {device?.name || "Device hasn't been setup yet"}

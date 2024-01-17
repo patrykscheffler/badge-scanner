@@ -15,7 +15,8 @@ const AnimatedRect = Animated.createAnimatedComponent(Rect);
 const QRCodeSvg: React.FC = (props) => {
   const animation = useSharedValue(-1);
   const animatedProps = useAnimatedProps(() => ({ y: animation.value }));
-  const color = useThemeColor({ light: tw.color("neutral-700"), dark: tw.color("neutral-200")}, "text");
+  // const color = useThemeColor({ light: tw.color("neutral-700"), dark: tw.color("neutral-200")}, "text");
+  const color = tw.color("neutral-200");
 
   React.useEffect(() => {
     animation.value = -1;
