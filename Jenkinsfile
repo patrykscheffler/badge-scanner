@@ -31,7 +31,7 @@ pipeline {
       steps {
         sh "cp \$ENV_FILE .env"
         sh "expo login --non-interactive -u identi-scanner"
-        sh "expo publish"
+        sh "source .env && eas update --branch preview --auto --non-interactive"
       }
     }
 
