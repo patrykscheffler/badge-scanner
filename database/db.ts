@@ -1,63 +1,69 @@
-import { openDatabase } from "expo-sqlite";
+import * as SQLite from "expo-sqlite";
+
 import useStore from "../stores/useStore";
 
-export const db = openDatabase("db");
+type Badge = { hash: string; accreditation: number };
 
-export const prepareDatabase = () => {
-  db.transaction((tx) => {
-    tx.executeSql(
-      "CREATE TABLE IF NOT EXISTS badges (hash text PRIMARY KEY NOT NULL, accreditation int);",
-      []
-    );
-  });
-};
+export const db = SQLite.openDatabaseSync("db");
 
-export const updateDatabase = (database: any[]) => {
+export async function prepareDatabase() {
+  try {
+    await db.execAsync(`
+      PRAGMA journal_mode = WAL;
+      CREATE TABLE IF NOT EXISTS badges (hash text PRIMARY KEY NOT NULL, accreditation int);
+    `);
+  } catch (error) {
+    console.error("Error preparing database:", error);
+  }
+}
+
+export async function updateDatabase(database: Badge[]) {
   if (!database) return;
 
-  const values = database
-    .map(({ hash, accreditation }) => `("${hash}", ${accreditation})`)
-    .join(",");
-
-  db.transaction((tx) => {
-    tx.executeSql(
-      `INSERT INTO badges (hash, accreditation) VALUES ${values}
-        ON CONFLICT (hash) DO UPDATE 
-        SET accreditation = EXCLUDED.accreditation;`,
-      []
-    );
-
-    tx.executeSql("SELECT * FROM badges", [], (_, { rows: { _array } }) =>
-      useStore.setState({
-        database: { lastUpdate: new Date(), badges: _array?.length },
-        isScanning: true,
-      })
-    );
-  });
-};
-
-export const getBadge = (hash: string): Promise<any> => {
-  return new Promise((resolve, reject) => {
-    db.exec(
-      [{ sql: "SELECT * FROM badges WHERE hash LIKE ?", args: [hash] }],
-      false,
-      (error, result) => {
-        if (error) return reject(error);
-        if (result?.[0]?.error) return reject(result[0].error);
-        resolve(result?.[0]?.rows?.[0]);
-      }
-    );
-  });
-};
-
-export const clearDatase = () => {
-  db.exec(
-    [{ sql: "DELETE FROM badges;", args: [] }],
-    false,
-    (error, result) => {
-      useStore.setState({
-        database: { lastUpdate: new Date(), badges: 0 },
-      });
-    }
+  const statement = db.prepareSync(
+    "INSERT INTO badges (hash, accreditation) VALUES (?, ?) ON CONFLICT (hash) DO UPDATE SET accreditation = EXCLUDED.accreditation"
   );
-};
+  try {
+    for (const row of database) {
+      await statement.executeAsync(row.hash, row.accreditation);
+    }
+
+    const result = await db.getFirstAsync<{ count: number }>(
+      "SELECT COUNT(*) AS count FROM badges"
+    );
+    const badges = result?.count ?? 0;
+
+    useStore.setState({
+      database: { lastUpdate: new Date(), badges },
+      isReady: true,
+    });
+  } catch (error) {
+    console.error("Error updating database:", error);
+  } finally {
+    statement.finalizeSync();
+  }
+}
+
+export async function getBadge(hash: string) {
+  try {
+    const badge = await db.getFirstAsync<Badge>(
+      "SELECT * FROM badges WHERE hash LIKE ?",
+      hash
+    );
+    return badge;
+  } catch (error) {
+    console.error("Error getting badge:", error);
+  }
+}
+
+export async function clearDatase() {
+  try {
+    await db.runAsync("DELETE FROM badges");
+
+    useStore.setState({
+      database: { lastUpdate: new Date(), badges: 0 },
+    });
+  } catch (error) {
+    console.error("Error clearing database:", error);
+  }
+}
