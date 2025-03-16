@@ -1,10 +1,15 @@
 import tw from "twrnc";
 import React from "react";
 import { Audio } from "expo-av";
-import { BarCodeScanner } from "expo-barcode-scanner";
-import { TouchableOpacity, View, Text, StyleSheet } from "react-native";
+import { TouchableOpacity, View, Text } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
+import {
+  BarcodeScanningResult,
+  CameraView,
+  useCameraPermissions,
+} from "expo-camera";
 
-import { RootTabScreenProps } from "../types";
+import { RootTabScreenProps, Status } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
@@ -13,31 +18,16 @@ import { getBadge } from "../database/db";
 export default function ScannerScreen({
   navigation,
 }: RootTabScreenProps<"Scanner">) {
-  const [hasPermission, setHasPermission] = React.useState<boolean | null>(
-    null
-  );
+  const isFocused = useIsFocused();
+  const [permission, requestPermission] = useCameraPermissions();
   const [lastScan, setLastScan] = React.useState<string | null>(null);
   const [sound, setSound] = React.useState<Audio.Sound>();
 
-  const isScanning = useStore((state) => state.isScanning);
   const connected = useStore((state) => state.connected);
+  const isReady = useStore((state) => state.isReady);
   const device = useStore((state) => state.device);
 
-  const showCamera = isScanning && hasPermission;
-
-  React.useEffect(() => {
-    const unsubscribe = navigation.addListener("focus", () => {
-      setLastScan(null);
-      setHasPermission(false);
-      (async () => {
-        const { status } = await BarCodeScanner.requestPermissionsAsync();
-        setHasPermission(status === "granted");
-      })();
-    });
-
-    // Return the function to unsubscribe from the event so it gets removed on unmount
-    return unsubscribe;
-  }, [navigation]);
+  const showCamera = isFocused && isReady;
 
   React.useEffect(() => {
     if (!lastScan) return;
@@ -46,14 +36,12 @@ export default function ScannerScreen({
       const badge = await getBadge(lastScan);
       playSound();
 
-      let status = "forbidden";
+      let status: Status = "forbidden";
       if (badge?.accreditation === 1) status = "positive";
       else if (badge?.accreditation === 4) status = "warning";
 
       navigation.navigate("Modal", { status });
     })();
-
-    // Handle qr code scan
 
     // Clear value to allow scanning the same badge again
     const timer = setTimeout(() => {
@@ -63,11 +51,6 @@ export default function ScannerScreen({
     return () => clearTimeout(timer);
   }, [lastScan]);
 
-  const handleBarCodeScanned = ({ data }) => {
-    const scan = data?.match(/\/g\/([^/]+)$/)?.[1];
-    setLastScan(scan);
-  };
-
   React.useEffect(() => {
     return sound
       ? () => {
@@ -75,6 +58,30 @@ export default function ScannerScreen({
         }
       : undefined;
   }, [sound]);
+
+  if (!permission) {
+    // Camera permissions are still loading.
+    return <View />;
+  }
+
+  if (!permission.granted) {
+    // Camera permissions are not granted yet.
+    return (
+      <View style={tw`flex-1 gap-8 px-8 justify-center`}>
+        <Text style={tw`text-md text-center text-black dark:text-white`}>
+          We need your permission to show the camera
+        </Text>
+        <TouchableOpacity
+          style={tw`bg-slate-700 p-4 rounded`}
+          onPress={requestPermission}
+        >
+          <Text style={tw`text-white text-center font-bold`}>
+            grant permission
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   const playSound = async () => {
     const { sound } = await Audio.Sound.createAsync(
@@ -85,62 +92,34 @@ export default function ScannerScreen({
     await sound.playAsync();
   };
 
+  const handleBarCodeScanned = ({ data }: BarcodeScanningResult) => {
+    console.log("scan", data);
+    const scan = data.match(/\/g\/([^/]+)$/)?.[1];
+    if (scan) setLastScan(scan);
+  };
+
   return (
-    <View style={tw`flex-1 items-center justify-center`}>
-      {showCamera && (
-        <>
-          <BarCodeScanner
-            onBarCodeScanned={handleBarCodeScanned}
-            barCodeTypes={[BarCodeScanner.Constants.BarCodeType.qr]}
-            style={StyleSheet.absoluteFillObject}
-          />
-
+    <View style={tw`flex-1 justify-center`}>
+      {showCamera ? (
+        <CameraView
+          style={tw`flex-1 items-center justify-center`}
+          onBarcodeScanned={handleBarCodeScanned}
+          barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+        >
           <QRCodeSvg style={{ width: 200, height: 220 }} />
-
-          {/* Test buttons */}
-          {/* <View style={tw`flex flex-row mt-2`}>
-            <TouchableOpacity
-              style={tw`bg-green-500 hover:bg-blue-700 py-2 px-4 rounded`}
-              onPress={() =>
-                navigation.navigate("Modal", { status: "positive" })
-              }
-            >
-              <Text style={tw`text-white font-bold`}>positive</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={tw`bg-yellow-500 ml-2 hover:bg-blue-700 py-2 px-4 rounded`}
-              onPress={() =>
-                navigation.navigate("Modal", { status: "warning" })
-              }
-            >
-              <Text style={tw`text-white font-bold`}>warning</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={tw`bg-red-500 ml-2 hover:bg-blue-700 py-2 px-4 rounded`}
-              onPress={() =>
-                navigation.navigate("Modal", { status: "forbidden" })
-              }
-            >
-              <Text style={tw`text-white font-bold`}>forbidden</Text>
-            </TouchableOpacity>
-          </View> */}
-        </>
-      )}
-
-      {!showCamera && (
+        </CameraView>
+      ) : (
         <>
-          <Text style={tw`text-2xl font-bold text-black dark:text-white`}>
+          <Text
+            style={tw`text-2xl font-bold text-center text-black dark:text-white`}
+          >
             {device?.name || "Device hasn't been setup yet"}
           </Text>
           {!connected && (
-            <Text style={tw`text-xl mt-5 text-red-500 font-bold`}>
+            <Text style={tw`text-xl mt-5 text-red-500 font-bold text-center`}>
               No server connection
             </Text>
           )}
-
-          <Text style={tw`text-xl mt-5 text-red-500 font-bold`}>
-            No local database
-          </Text>
         </>
       )}
 
