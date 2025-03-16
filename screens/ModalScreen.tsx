@@ -3,7 +3,12 @@ import React from "react";
 import { Platform, View, Text, Image } from "react-native";
 import tw from "twrnc";
 
-const ModalScreen: React.FC = ({ navigation, route }) => {
+import { RootStackScreenProps } from "../types";
+
+export default function ModalScreen({
+  navigation,
+  route,
+}: RootStackScreenProps<"Modal">) {
   const status = route?.params?.status;
 
   // Close modal timeout
@@ -68,6 +73,4 @@ const ModalScreen: React.FC = ({ navigation, route }) => {
       {/* <StatusBar style={Platform.OS === "ios" ? "light" : "auto"} /> */}
     </View>
   );
-};
-
-export default ModalScreen;
+}

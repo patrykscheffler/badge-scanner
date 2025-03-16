@@ -5,14 +5,14 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Path, Rect } from "react-native-svg";
+import Svg, { Path, Rect, SvgProps } from "react-native-svg";
 import tw from "twrnc";
 
 import { useThemeColor } from "./Themed";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-const QRCodeSvg: React.FC = (props) => {
+const QRCodeSvg: React.FC<SvgProps> = (props) => {
   const animation = useSharedValue(-1);
   const animatedProps = useAnimatedProps(() => ({ y: animation.value }));
   // const color = useThemeColor({ light: tw.color("neutral-700"), dark: tw.color("neutral-200")}, "text");
@@ -30,7 +30,7 @@ const QRCodeSvg: React.FC = (props) => {
   }, []);
 
   return (
-    <Svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" {...props}>
+    <Svg viewBox="0 0 24 24" {...props}>
       <Path
         fill={color}
         d="M17.59 0c-.6 0-1 .77-.33 1.37h5.59v5.57c.6.69 1.37.27 1.37-.33V0zM2.16 6.61V1.37h5.57C8.42.77 8 0 7.4 0H.78v6.94c.61.69 1.38.27 1.38-.33zM7.4 23.44c.6 0 1-.77.33-1.38H2.16v-5.57c-.61-.68-1.38-.26-1.38.33v6.62zm16.83 0v-6.95c-.61-.68-1.37-.26-1.37.33v5.24h-5.63c-.69.61-.27 1.38.33 1.38z"

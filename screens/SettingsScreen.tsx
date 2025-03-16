@@ -15,13 +15,13 @@ import { Feather } from "@expo/vector-icons";
 import { format, parseISO } from "date-fns";
 
 const SettingsScreen: React.FC = () => {
-  const [event, device, database] = useStore((state) => [
-    state.event,
-    state.device,
-    state.database,
-  ]);
-  const [theme, setTheme] = useStore((state) => [state.theme, state.setTheme]);
-  const [colorScheme, toggleColorScheme, setColorScheme] =
+  const event = useStore((state) => state.event);
+  const device = useStore((state) => state.device);
+  const database = useStore((state) => state.database);
+  const theme = useStore((state) => state.theme);
+  const setTheme = useStore((state) => state.setTheme);
+
+  const [_colorScheme, _toggleColorScheme, setColorScheme] =
     useAppColorScheme(tw);
   const systemTheme = useColorScheme();
 
@@ -120,11 +120,11 @@ const SettingsScreen: React.FC = () => {
   );
 };
 
-const SettingsBox: React.FC = ({ children }) => (
+const SettingsBox: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <View style={tw`bg-white dark:bg-neutral-900 rounded-2`}>{children}</View>
 );
 
-const SettingsRow: React.FC = ({ children }) => (
+const SettingsRow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <View
     style={tw`border-b border-neutral-100 dark:border-black p-4 flex flex-row justify-between`}
   >
@@ -132,17 +132,17 @@ const SettingsRow: React.FC = ({ children }) => (
   </View>
 );
 
-const TextLabel: React.FC = ({ children }) => (
+const TextLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Text style={tw`font-bold dark:text-white`}>{children}</Text>
 );
 
-const TextValue: React.FC = ({ children }) => (
+const TextValue: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Text style={tw`opacity-70 dark:text-white w-1/2 text-right`}>
     {children}
   </Text>
 );
 
-const TextHeader: React.FC = ({ children }) => (
+const TextHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Text style={tw`text-lg mt-8 mb-2 dark:text-white`}>{children}</Text>
 );
 

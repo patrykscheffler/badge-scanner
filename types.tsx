@@ -18,13 +18,19 @@ declare global {
 
 export type RootStackParamList = {
   Root: NavigatorScreenParams<RootTabParamList> | undefined;
-  Modal: NavigatorScreenParams<{}>;
+  Modal: ModalParmList;
   Settings: undefined;
   NotFound: undefined;
 };
 
 export type RootStackScreenProps<Screen extends keyof RootStackParamList> =
   NativeStackScreenProps<RootStackParamList, Screen>;
+
+export type Status = "positive" | "warning" | "forbidden";
+
+export type ModalParmList = {
+  status: Status;
+};
 
 export type RootTabParamList = {
   Scanner: undefined;

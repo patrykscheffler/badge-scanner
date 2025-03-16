@@ -13,18 +13,15 @@ import { prepareDatabase } from "./database/db";
 
 export default function App() {
   const setDeviceName = useStore((state) => state.setDeviceName);
-  const [database, event, setIsScanning] = useStore((state) => [
-    state.database,
-    state.event,
-    state.setIsScanning,
-  ]);
+
   const isLoadingComplete = useCachedResources();
   const colorScheme = useColorScheme();
-  useDeviceContext(tw, { withDeviceColorScheme: false });
-  const [appColorScheme, toggleColorScheme, setColorScheme] = useAppColorScheme(
-    tw,
-    colorScheme
-  );
+  useDeviceContext(tw, {
+    observeDeviceColorSchemeChanges: false,
+    initialColorScheme: "dark",
+  });
+  const [_appColorScheme, _toggleColorScheme, setColorScheme] =
+    useAppColorScheme(tw);
 
   React.useEffect(() => {
     (async () => {
@@ -33,8 +30,6 @@ export default function App() {
 
       const socket = initSocket();
       initListeners(socket, deviceName);
-
-      if (database?.badges && event) setIsScanning(true);
     })();
 
     prepareDatabase();

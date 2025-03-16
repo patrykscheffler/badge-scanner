@@ -4,32 +4,37 @@
  * https://reactnavigation.org/docs/configuring-links
  */
 
-import { LinkingOptions } from '@react-navigation/native';
-import * as Linking from 'expo-linking';
+import { LinkingOptions } from "@react-navigation/native";
+import * as Linking from "expo-linking";
 
-import { RootStackParamList } from '../types';
+import { RootStackParamList } from "../types";
 
 const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: [Linking.makeUrl('/')],
+  prefixes: [Linking.createURL("/")],
   config: {
     screens: {
       Root: {
         screens: {
           Scanner: {
             screens: {
-              ScannerScreen: 'scanner',
+              ScannerScreen: "scanner",
             },
           },
           Chat: {
             screens: {
-              ChatScreen: 'chat',
+              ChatScreen: "chat",
+            },
+          },
+          Settings: {
+            screens: {
+              SettingsScreen: "settings",
             },
           },
         },
       },
-      Modal: 'modal',
-      Settings: 'settings',
-      NotFound: '*',
+      Modal: "modal",
+      Settings: "settings",
+      NotFound: "*",
     },
   },
 };
