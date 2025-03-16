@@ -1,17 +1,18 @@
 {
   "expo": {
-    "name": "badge-scanner",
+    "name": "Badge Scanner",
     "slug": "badge-scanner",
     "version": "1.0.0",
     "owner": "identi",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "icon": "./assets/images/icon-light.png",
+    "scheme": "accred",
     "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#1C3FAA"
     },
     "updates": {
       "fallbackToCacheTimeout": 0,
@@ -19,25 +20,32 @@
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
+      "icon": {
+        "light": "./asset/images/icon-light.png",
+        "dark": "./asset/images/icon-dark.png",
+        "tinted": "./asset/images/icon-tinted.png"
+      },
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#1C3FAA"
       },
-      "package": "pl.identi.badgescanner"
+      "package": "eu.accred.badgescanner"
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       [
-        "expo-barcode-scanner",
+        "expo-camera",
         {
           "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-asset"
     ],
     "extra": {
       "eas": {
