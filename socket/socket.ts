@@ -5,8 +5,16 @@ import { clearDatabase, updateDatabase } from "../database/db";
 import useStore from "../stores/useStore";
 
 export const initSocket = (): SocketIOClient.Socket =>
-  io(`${process.env.EXPO_PUBLIC_API_URL}/scanner`, {
+  io(process.env.EXPO_PUBLIC_API_URL, {
+    path: "/hub/socket.io",
+    secure: true,
+    rejectUnauthorized: false,
+    reconnection: true,
+    reconnectionDelay: 500,
     transports: ["websocket"],
+    query: {
+      auth_token: process.env.EXPO_PUBLIC_TOKEN,
+    },
   });
 
 export const initListeners = (
@@ -19,9 +27,13 @@ export const initListeners = (
     socket.emit("introduce", deviceName);
   });
 
+  socket.on("error", (err: Error) => {
+    console.error(`error due to ${err.message}`, err);
+  });
+
   socket.on("connect_error", (err: Error) => {
     useStore.setState({ connected: false, socket: null });
-    // console.error(`connect_error due to ${err.message}`, err);
+    console.error(`connect_error due to ${err.message}`, err);
   });
 
   socket.on("set_device", async (device: any) => {
