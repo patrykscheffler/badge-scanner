@@ -18,21 +18,31 @@
       "fallbackToCacheTimeout": 0,
       "url": "https://u.expo.dev/b5add87c-fbb7-4d22-9c61-3b38be17be14"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "icon": {
         "light": "./asset/images/icon-light.png",
         "dark": "./asset/images/icon-dark.png",
         "tinted": "./asset/images/icon-tinted.png"
       },
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "eu.accred.badgescanner",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#1C3FAA"
       },
-      "package": "eu.accred.badgescanner"
+      "package": "eu.accred.badgescanner",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
