@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import io from "socket.io-client";
 
-import { clearDatase, updateDatabase } from "../database/db";
+import { clearDatabase, updateDatabase } from "../database/db";
 import useStore from "../stores/useStore";
 
 export const initSocket = (): SocketIOClient.Socket =>
@@ -27,7 +27,7 @@ export const initListeners = (
   socket.on("set_device", async (device: any) => {
     const currentEvent = useStore.getState().event;
     if (currentEvent?.name !== device?.event?.name) {
-      clearDatase();
+      clearDatabase();
     }
     await AsyncStorage.setItem("device_name", device?.name || "");
     useStore.setState({

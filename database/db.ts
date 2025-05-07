@@ -56,7 +56,7 @@ export async function getBadge(hash: string) {
   }
 }
 
-export async function clearDatase() {
+export async function clearDatabase() {
   try {
     await db.runAsync("DELETE FROM badges");
 
