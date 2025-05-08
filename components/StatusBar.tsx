@@ -21,12 +21,22 @@ const StatusBar: React.FC = () => {
 
     (async () => {
       const batteryLevel = await Battery.getBatteryLevelAsync();
-      socket?.emit("set_battery", batteryLevel);
+      socket?.emit(
+        "battery_level",
+        device?.name,
+        batteryLevel * 100,
+        "scanner"
+      );
       setBatteryLevel(batteryLevel);
     })();
 
     const subscription = Battery.addBatteryLevelListener(({ batteryLevel }) => {
-      socket?.emit("set_battery", batteryLevel);
+      socket?.emit(
+        "battery_level",
+        device?.name,
+        batteryLevel * 100,
+        "scanner"
+      );
       setBatteryLevel(batteryLevel);
     });
     return () => subscription.remove();

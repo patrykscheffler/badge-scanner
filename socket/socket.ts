@@ -24,7 +24,7 @@ export const initListeners = (
   socket.on("connect", async () => {
     useStore.setState({ connected: true, socket });
 
-    socket.emit("introduce", deviceName);
+    socket.emit("introduce", "scanner", deviceName);
   });
 
   socket.on("error", (err: Error) => {
@@ -46,6 +46,26 @@ export const initListeners = (
       device: { name: device?.name, description: device?.description },
       event: device?.event,
     });
+  });
+
+  socket.on("invalidate_scripts", async (data: any) => {
+    console.info("invalidating scripts", data?.length);
+
+    socket.emit("invalidated_scripts", deviceName);
+  });
+
+  socket.on("invalidate_users", async (data: any) => {
+    console.info("invalidating users", data?.length);
+
+    updateDatabase(data);
+
+    socket.emit("invalidated_users", deviceName);
+  });
+
+  socket.on("script_file", async (file: any, callback: any) => {
+    console.info("receiving script file", file?.name);
+
+    callback?.({ status: "ok" });
   });
 
   socket.on("database", (database: any) => {
