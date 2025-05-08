@@ -20,6 +20,11 @@ const linking: LinkingOptions<RootStackParamList> = {
               ScannerScreen: "scanner",
             },
           },
+          Camera: {
+            screens: {
+              CameraScreen: "camera",
+            },
+          },
           Chat: {
             screens: {
               ChatScreen: "chat",

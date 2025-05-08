@@ -9,6 +9,7 @@ import ScannerScreen from "../screens/ScannerScreen";
 import ChatScreen from "../screens/ChatScreen";
 import { RootTabParamList, RootTabScreenProps } from "../types";
 import SettingsScreen from "../screens/SettingsScreen";
+import CameraScreen from "../screens/CameraScreen";
 
 const BottomTab = createBottomTabNavigator<RootTabParamList>();
 
@@ -46,9 +47,20 @@ export default function Root() {
         options={({ navigation }: RootTabScreenProps<"Scanner">) => ({
           title: "Scanner",
           headerTransparent: true,
+          headerShown: false,
           tabBarIcon: ({ color }) => (
             <TabBarIcon name="user-check" color={color} />
           ),
+        })}
+      />
+      <BottomTab.Screen
+        name="Camera"
+        component={CameraScreen}
+        options={({ navigation }: RootTabScreenProps<"Camera">) => ({
+          title: "Camera",
+          headerShown: false,
+          headerTransparent: true,
+          tabBarIcon: ({ color }) => <TabBarIcon name="camera" color={color} />,
         })}
       />
       <BottomTab.Screen

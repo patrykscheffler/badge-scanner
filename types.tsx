@@ -33,6 +33,7 @@ export type ModalParmList = {
 };
 
 export type RootTabParamList = {
+  Camera: undefined;
   Scanner: undefined;
   Settings: undefined;
   Chat: undefined;
