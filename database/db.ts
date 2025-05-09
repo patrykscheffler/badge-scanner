@@ -1,9 +1,8 @@
 import * as SQLite from "expo-sqlite";
 
 import useStore from "../stores/useStore";
-import { User } from "./schema";
 
-type Badge = Pick<User, "hash"> & { accreditation: number };
+type Badge = { hash: string; accreditation: number };
 
 export const db = SQLite.openDatabaseSync("db");
 
