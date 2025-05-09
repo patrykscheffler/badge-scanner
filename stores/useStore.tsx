@@ -18,7 +18,7 @@ interface AppState {
   } | null;
   database?: {
     lastUpdate?: Date;
-    badges?: number;
+    users?: number;
   };
   setDeviceName: (value: string | null) => void;
   setTheme: (value: null | "light" | "dark") => void;

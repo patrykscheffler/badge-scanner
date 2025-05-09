@@ -1,35 +1,23 @@
 import { eq, desc, sql } from "drizzle-orm";
 
 import { db } from "./db";
-import {
-  users,
-  scripts,
-  logs,
-  settings,
-  ScriptType,
-  ScanType,
-  badges,
-} from "./schema";
+import { users, scripts, logs, settings, ScriptType, ScanType } from "./schema";
 
 export function prepareDatabase() {
-  try {
-    db.run(sql`PRAGMA journal_mode = WAL;`);
+  db.run(sql`PRAGMA journal_mode = WAL;`);
 
-    db.run(sql`
-      CREATE TABLE IF NOT EXISTS badges (
-        hash text PRIMARY KEY NOT NULL, 
-        accreditation int
-      )
+  db.run(sql`
+      DROP TABLE IF EXISTS badges;
     `);
 
-    db.run(sql`
+  db.run(sql`
       CREATE TABLE IF NOT EXISTS settings (
         key text PRIMARY KEY NOT NULL,
         value text
       )
     `);
 
-    db.run(sql`
+  db.run(sql`
       CREATE TABLE IF NOT EXISTS scripts (
         id integer PRIMARY KEY,
         type text,
@@ -41,7 +29,7 @@ export function prepareDatabase() {
       )
     `);
 
-    db.run(sql`
+  db.run(sql`
       CREATE TABLE IF NOT EXISTS users (
         user_id integer PRIMARY KEY NOT NULL,
         hash text,
@@ -50,7 +38,7 @@ export function prepareDatabase() {
       )
     `);
 
-    db.run(sql`
+  db.run(sql`
       CREATE TABLE IF NOT EXISTS logs (
         id integer PRIMARY KEY AUTOINCREMENT,
         date integer,
@@ -61,97 +49,65 @@ export function prepareDatabase() {
       )
     `);
 
-    return true;
-  } catch (error) {
-    console.error("Error preparing database:", error);
-    return false;
-  }
+  return true;
 }
 
-//Badges
-export function updateBadges(
+//Users
+export function updateUsers(
   database: Array<{ hash: string; accreditation: number }>
 ): { count: number } | false {
   if (!database || !database.length) return false;
 
-  try {
-    db.transaction(async (tx) => {
-      for (const row of database) {
-        await tx
-          .insert(badges)
-          .values({
-            hash: row.hash,
-            accreditation: row.accreditation,
-          })
-          .onConflictDoUpdate({
-            target: badges.hash,
-            set: { accreditation: row.accreditation },
-          });
-      }
-    });
+  db.transaction(async (tx) => {
+    for (const row of database) {
+      await tx
+        .insert(users)
+        .values({
+          hash: row.hash,
+          accreditation: row.accreditation,
+        })
+        .onConflictDoUpdate({
+          target: users.hash,
+          set: { accreditation: row.accreditation },
+        });
+    }
+  });
 
-    const result = db
-      .select({ count: sql<number>`count(*)` })
-      .from(badges)
-      .get();
+  const result = db
+    .select({ count: sql<number>`count(*)` })
+    .from(users)
+    .get();
 
-    return { count: result?.count ?? 0 };
-  } catch (error) {
-    console.error("Error updating database:", error);
-    return false;
-  }
+  return { count: result?.count ?? 0 };
 }
 
-export function clearBadges() {
-  try {
-    db.delete(badges);
-    return true;
-  } catch (error) {
-    console.error("Error clearing database:", error);
-    return false;
-  }
+export function clearUsers() {
+  db.delete(users);
+  return true;
 }
 
-export function getAllBadges() {
-  return db.select().from(badges).all();
+export function getAllUsers() {
+  return db.select().from(users).all();
 }
 
-export function getBadgeByHash(hash: string) {
-  return db.select().from(badges).where(eq(badges.hash, hash)).get();
+export function getUserByHash(hash: string) {
+  return db.select().from(users).where(eq(users.hash, hash)).get();
 }
 
-export function updateBadge(hash: string, accreditation: number) {
+export function updateUser(hash: string, accreditation: number) {
   return db
-    .insert(badges)
+    .insert(users)
     .values({ hash, accreditation })
     .onConflictDoUpdate({
-      target: badges.hash,
+      target: users.hash,
       set: { accreditation },
     })
     .returning()
     .get();
 }
 
-export function deleteBadge(hash: string) {
-  return db.delete(badges).where(eq(badges.hash, hash)).returning().get();
-}
-
-//Users
-export function getUserByHash(hash: string) {
-  return db.select().from(users).where(eq(users.hash, hash)).get();
-}
-
-export function createUser(userData: {
-  userId: number;
-  hash?: string;
-  groupId?: number;
-  propertyIds?: number[];
-}) {
-  return db.insert(users).values(userData).returning().get();
-}
-
-export function deleteUser(userId: number) {
-  return db.delete(users).where(eq(users.userId, userId)).returning().get();
+export function deleteUser(hash: string) {
+  return db.delete(users).where(eq(users.hash, hash)).returning().get();
 }
 
 //Scripts

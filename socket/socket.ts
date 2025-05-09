@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import io from "socket.io-client";
 
-import { clearDatabase, updateDatabase } from "../database/db";
+import { clearUsers, updateUsers } from "../database/db";
 import useStore from "../stores/useStore";
 
 export const initSocket = (): SocketIOClient.Socket =>
@@ -39,7 +39,7 @@ export const initListeners = (
   socket.on("set_device", async (device: any) => {
     const currentEvent = useStore.getState().event;
     if (currentEvent?.name !== device?.event?.name) {
-      clearDatabase();
+      clearUsers();
     }
     await AsyncStorage.setItem("device_name", device?.name || "");
     useStore.setState({
@@ -57,7 +57,7 @@ export const initListeners = (
   socket.on("invalidate_users", async (data: any) => {
     console.info("invalidating users", data?.length);
 
-    updateDatabase(data);
+    updateUsers(data);
 
     socket.emit("invalidated_users", deviceName);
   });
@@ -69,6 +69,6 @@ export const initListeners = (
   });
 
   socket.on("database", (database: any) => {
-    updateDatabase(database);
+    updateUsers(database);
   });
 };

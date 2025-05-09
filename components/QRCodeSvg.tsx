@@ -8,7 +8,7 @@ import Animated, {
 import Svg, { Path, Rect, SvgProps } from "react-native-svg";
 import tw from "twrnc";
 
-import { useThemeColor } from "./Themed";
+// import { useThemeColor } from "./Themed";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 

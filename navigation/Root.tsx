@@ -1,12 +1,12 @@
 import { Feather } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import * as React from "react";
-import { Pressable } from "react-native";
+// import { Pressable } from "react-native";
 
 import Colors from "../constants/Colors";
 import useColorScheme from "../hooks/useColorScheme";
 import ScannerScreen from "../screens/ScannerScreen";
-import ChatScreen from "../screens/ChatScreen";
+// import ChatScreen from "../screens/ChatScreen";
 import { RootTabParamList, RootTabScreenProps } from "../types";
 import SettingsScreen from "../screens/SettingsScreen";
 import CameraScreen from "../screens/CameraScreen";

@@ -4,9 +4,9 @@ import { drizzle } from "drizzle-orm/expo-sqlite";
 import useStore from "../stores/useStore";
 import {
   prepareDatabase as prepareDatabaseQuery,
-  updateBadges as updateBadgesQuery,
-  clearBadges as clearBadgesQuery,
-  getBadgeByHash,
+  updateUsers as updateUsersQuery,
+  clearUsers as clearUsersQuery,
+  getUserByHash,
 } from "./queries";
 
 export const sqlite = SQLite.openDatabaseSync("db");
@@ -20,42 +20,42 @@ export function prepareDatabase() {
   }
 }
 
-export function updateBadges(
+export function updateUsers(
   database: Array<{ hash: string; accreditation: number }>
 ) {
   if (!database || !database.length) return;
 
   try {
-    const result = updateBadgesQuery(database);
+    const result = updateUsersQuery(database);
 
     useStore.setState({
       database: {
         lastUpdate: new Date(),
-        badges: result ? result.count : 0,
+        users: result ? result.count : 0,
       },
       isReady: true,
     });
   } catch (error) {
-    console.error("Error updating database:", error);
+    console.error("Error updating users in database:", error);
   }
 }
 
-export function getBadge(hash: string) {
+export function getUser(hash: string) {
   try {
-    return getBadgeByHash(hash);
+    return getUserByHash(hash);
   } catch (error) {
-    console.error("Error getting badge:", error);
+    console.error("Error getting user from database:", error);
   }
 }
 
-export function clearBadges() {
+export function clearUsers() {
   try {
-    clearBadgesQuery();
+    clearUsersQuery();
 
     useStore.setState({
-      database: { lastUpdate: new Date(), badges: 0 },
+      database: { lastUpdate: new Date(), users: 0 },
     });
   } catch (error) {
-    console.error("Error clearing database:", error);
+    console.error("Error clearing users in database:", error);
   }
 }

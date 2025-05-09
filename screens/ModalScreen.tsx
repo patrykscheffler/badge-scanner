@@ -1,6 +1,5 @@
-import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { Platform, View, Text, Image } from "react-native";
+import { View, Text, Image } from "react-native";
 import tw from "twrnc";
 
 import { RootStackScreenProps } from "../types";

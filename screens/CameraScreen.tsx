@@ -1,8 +1,8 @@
 import tw from "twrnc";
 import React from "react";
 import { Audio } from "expo-av";
-import { TouchableOpacity, View, Text, TextInput } from "react-native";
-import { useFocusEffect, useIsFocused } from "@react-navigation/native";
+import { TouchableOpacity, View, Text } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import {
   BarcodeScanningResult,
   CameraView,
@@ -13,7 +13,7 @@ import { RootTabScreenProps, Status } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { getBadge } from "../database/db";
+import { getUser } from "../database/db";
 
 export default function CameraScreen({
   navigation,
@@ -32,13 +32,13 @@ export default function CameraScreen({
   React.useEffect(() => {
     if (!lastScan) return;
 
-    (async () => {
-      const badge = await getBadge(lastScan);
+    (() => {
+      const user = getUser(lastScan);
       playSound();
 
       let status: Status = "forbidden";
-      if (badge?.accreditation === 1) status = "positive";
-      else if (badge?.accreditation === 4) status = "warning";
+      if (user?.accreditation === 1) status = "positive";
+      else if (user?.accreditation === 4) status = "warning";
 
       navigation.navigate("Modal", { status });
     })();

@@ -1,15 +1,13 @@
 export * from "./schema";
-export { db, sqlite, getBadge } from "./db";
+export { db, sqlite, getUser } from "./db";
 export {
   prepareDatabase,
-  updateBadges,
-  clearBadges,
-  getAllBadges,
-  getBadgeByHash,
-  updateBadge,
-  deleteBadge,
+  updateUsers,
+  clearUsers,
+  getAllUsers,
   getUserByHash,
-  createUser,
+  updateUser,
+  deleteUser,
   getAllScripts,
   getScriptsByType,
   createScript,
@@ -18,6 +16,5 @@ export {
   getSetting,
   saveSetting,
   deleteSetting,
-  deleteUser,
   deleteScript,
 } from "./queries";

@@ -1,10 +1,5 @@
 import { text, integer, sqliteTable } from "drizzle-orm/sqlite-core";
 
-export const badges = sqliteTable("badges", {
-  hash: text("hash").primaryKey(),
-  accreditation: integer("accreditation"),
-});
-
 export const scriptTypes = [
   "idle",
   "forbidden",
@@ -36,6 +31,7 @@ export const users = sqliteTable("users", {
   hash: text("hash"),
   groupId: integer("group_id"),
   propertyIds: text("property_ids", { mode: "json" }),
+  accreditation: integer("accreditation"),
 });
 
 export const logs = sqliteTable("logs", {
@@ -47,7 +43,6 @@ export const logs = sqliteTable("logs", {
   reason: text("reason"),
 });
 
-export type Badge = typeof badges.$inferSelect;
 export type Setting = typeof settings.$inferSelect;
 export type Script = typeof scripts.$inferSelect;
 export type User = typeof users.$inferSelect;

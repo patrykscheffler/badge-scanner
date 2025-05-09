@@ -7,7 +7,7 @@ import { RootTabScreenProps, Status } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { getBadge } from "../database/db";
+import { getUser } from "../database/db";
 
 export default function ScannerScreen({
   navigation,
@@ -26,11 +26,11 @@ export default function ScannerScreen({
   React.useEffect(() => {
     if (!lastScan) return;
 
-    (async () => {
-      const badge = await getBadge(lastScan);
+    (() => {
+      const user = getUser(lastScan);
 
       let status: Status = "forbidden";
-      if (badge) status = "positive";
+      if (user) status = "positive";
 
       navigation.navigate("Modal", { status });
     })();
