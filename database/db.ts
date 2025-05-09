@@ -1,64 +1,56 @@
 import * as SQLite from "expo-sqlite";
+import { drizzle } from "drizzle-orm/expo-sqlite";
 
 import useStore from "../stores/useStore";
+import {
+  prepareDatabase as prepareDatabaseQuery,
+  updateBadges as updateBadgesQuery,
+  clearBadges as clearBadgesQuery,
+  getBadgeByHash,
+} from "./queries";
 
-type Badge = { hash: string; accreditation: number };
+export const sqlite = SQLite.openDatabaseSync("db");
+export const db = drizzle(sqlite);
 
-export const db = SQLite.openDatabaseSync("db");
-
-export async function prepareDatabase() {
+export function prepareDatabase() {
   try {
-    await db.execAsync(`
-      PRAGMA journal_mode = WAL;
-      CREATE TABLE IF NOT EXISTS badges (hash text PRIMARY KEY NOT NULL, accreditation int);
-    `);
+    prepareDatabaseQuery();
   } catch (error) {
     console.error("Error preparing database:", error);
   }
 }
 
-export async function updateDatabase(database: Badge[]) {
-  if (!database) return;
+export function updateBadges(
+  database: Array<{ hash: string; accreditation: number }>
+) {
+  if (!database || !database.length) return;
 
-  const statement = db.prepareSync(
-    "INSERT INTO badges (hash, accreditation) VALUES (?, ?) ON CONFLICT (hash) DO UPDATE SET accreditation = EXCLUDED.accreditation"
-  );
   try {
-    for (const row of database) {
-      await statement.executeAsync(row.hash, row.accreditation);
-    }
-
-    const result = await db.getFirstAsync<{ count: number }>(
-      "SELECT COUNT(*) AS count FROM badges"
-    );
-    const badges = result?.count ?? 0;
+    const result = updateBadgesQuery(database);
 
     useStore.setState({
-      database: { lastUpdate: new Date(), badges },
+      database: {
+        lastUpdate: new Date(),
+        badges: result ? result.count : 0,
+      },
       isReady: true,
     });
   } catch (error) {
     console.error("Error updating database:", error);
-  } finally {
-    statement.finalizeSync();
   }
 }
 
-export async function getBadge(hash: string) {
+export function getBadge(hash: string) {
   try {
-    const badge = await db.getFirstAsync<Badge>(
-      "SELECT * FROM badges WHERE hash LIKE ?",
-      hash
-    );
-    return badge;
+    return getBadgeByHash(hash);
   } catch (error) {
     console.error("Error getting badge:", error);
   }
 }
 
-export async function clearDatabase() {
+export function clearBadges() {
   try {
-    await db.runAsync("DELETE FROM badges");
+    clearBadgesQuery();
 
     useStore.setState({
       database: { lastUpdate: new Date(), badges: 0 },

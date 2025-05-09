@@ -1,4 +1,9 @@
-import { z } from "zod";
+import { text, integer, sqliteTable } from "drizzle-orm/sqlite-core";
+
+export const badges = sqliteTable("badges", {
+  hash: text("hash").primaryKey(),
+  accreditation: integer("accreditation"),
+});
 
 export const scriptTypes = [
   "idle",
@@ -11,78 +16,39 @@ export type ScriptType = (typeof scriptTypes)[number];
 export const scanTypes = ["forbidden", "positive", "warning"] as const;
 export type ScanType = (typeof scanTypes)[number];
 
-export interface Setting {
-  key: string;
-  value: any;
-}
-
-export interface File {
-  id: number;
-  name: string;
-}
-
-export interface Script {
-  id: number;
-  type: ScriptType;
-  order: number;
-  dateTo?: Date;
-  dateFrom?: Date;
-  groupIds?: number[];
-  propertyIds?: number[];
-  soundFileId?: number;
-  imageFileId?: number;
-}
-
-export interface User {
-  userId: number;
-  hash: string;
-  groupId?: number;
-  propertyIds?: number[];
-}
-
-export interface Log {
-  id: number;
-  date: Date;
-  hash?: string;
-  userId?: number;
-  type: ScanType;
-  reason?: string;
-}
-
-export const settingSchema = z.object({
-  key: z.string(),
-  value: z.any(),
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value", { mode: "json" }),
 });
 
-export const fileSchema = z.object({
-  id: z.number(),
-  name: z.string(),
+export const scripts = sqliteTable("scripts", {
+  id: integer("id").primaryKey(),
+  type: text("type", { enum: scriptTypes }),
+  order: integer("order").default(0),
+  dateTo: integer("date_to", { mode: "timestamp" }),
+  dateFrom: integer("date_from", { mode: "timestamp" }),
+  groupIds: text("group_ids", { mode: "json" }),
+  propertyIds: text("property_ids", { mode: "json" }),
 });
 
-export const scriptSchema = z.object({
-  id: z.number(),
-  type: z.enum(scriptTypes),
-  order: z.number().default(0),
-  dateTo: z.date().optional(),
-  dateFrom: z.date().optional(),
-  groupIds: z.array(z.number()).optional(),
-  propertyIds: z.array(z.number()).optional(),
-  soundFileId: z.number().optional(),
-  imageFileId: z.number().optional(),
+export const users = sqliteTable("users", {
+  userId: integer("user_id").primaryKey().notNull(),
+  hash: text("hash"),
+  groupId: integer("group_id"),
+  propertyIds: text("property_ids", { mode: "json" }),
 });
 
-export const userSchema = z.object({
-  userId: z.number(),
-  hash: z.string(),
-  groupId: z.number().optional(),
-  propertyIds: z.array(z.number()).optional(),
+export const logs = sqliteTable("logs", {
+  id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
+  date: integer("date", { mode: "timestamp" }),
+  hash: text("hash"),
+  userId: integer("user_id"),
+  type: text("type", { enum: scanTypes }),
+  reason: text("reason"),
 });
 
-export const logSchema = z.object({
-  id: z.number(),
-  date: z.date().default(() => new Date()),
-  hash: z.string().optional(),
-  userId: z.number().optional(),
-  type: z.enum(scanTypes),
-  reason: z.string().optional(),
-});
+export type Badge = typeof badges.$inferSelect;
+export type Setting = typeof settings.$inferSelect;
+export type Script = typeof scripts.$inferSelect;
+export type User = typeof users.$inferSelect;
+export type Log = typeof logs.$inferSelect;
