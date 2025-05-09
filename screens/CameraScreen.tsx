@@ -117,7 +117,7 @@ export default function CameraScreen({
           </Text>
           {!connected && (
             <Text style={tw`text-xl mt-5 text-red-500 font-bold text-center`}>
-              No server connection
+              nnection
             </Text>
           )}
         </View>
