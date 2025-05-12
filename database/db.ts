@@ -3,7 +3,6 @@ import { drizzle } from "drizzle-orm/expo-sqlite";
 
 import useStore from "../stores/useStore";
 import {
-  prepareDatabase as prepareDatabaseQuery,
   updateUsers as updateUsersQuery,
   clearUsers as clearUsersQuery,
   getUserByHash,
@@ -11,14 +10,6 @@ import {
 
 export const sqlite = SQLite.openDatabaseSync("db");
 export const db = drizzle(sqlite);
-
-export function prepareDatabase() {
-  try {
-    prepareDatabaseQuery();
-  } catch (error) {
-    console.error("Error preparing database:", error);
-  }
-}
 
 export function updateUsers(
   database: Array<{ hash: string; accreditation: number }>

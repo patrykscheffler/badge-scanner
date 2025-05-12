@@ -1,56 +1,7 @@
 import { eq, desc, sql } from "drizzle-orm";
 
 import { db } from "./db";
-import { users, scripts, logs, settings, ScriptType, ScanType } from "./schema";
-
-export function prepareDatabase() {
-  db.run(sql`PRAGMA journal_mode = WAL;`);
-
-  db.run(sql`
-      DROP TABLE IF EXISTS badges;
-    `);
-
-  db.run(sql`
-      CREATE TABLE IF NOT EXISTS settings (
-        key text PRIMARY KEY NOT NULL,
-        value text
-      )
-    `);
-
-  db.run(sql`
-      CREATE TABLE IF NOT EXISTS scripts (
-        id integer PRIMARY KEY,
-        type text,
-        "order" integer DEFAULT 0,
-        date_to integer,
-        date_from integer,
-        group_ids text,
-        property_ids text
-      )
-    `);
-
-  db.run(sql`
-      CREATE TABLE IF NOT EXISTS users (
-        user_id integer PRIMARY KEY NOT NULL,
-        hash text,
-        group_id integer,
-        property_ids text
-      )
-    `);
-
-  db.run(sql`
-      CREATE TABLE IF NOT EXISTS logs (
-        id integer PRIMARY KEY AUTOINCREMENT,
-        date integer,
-        hash text,
-        user_id integer,
-        type text,
-        reason text
-      )
-    `);
-
-  return true;
-}
+import { users, scripts, logs, ScriptType, ScanType } from "./schema";
 
 //Users
 export function updateUsers(
@@ -155,22 +106,4 @@ export function addLog(logData: {
 
 export function getRecentLogs(limit: number = 20) {
   return db.select().from(logs).orderBy(desc(logs.date)).limit(limit).all();
-}
-
-//Settings
-export function getSetting(key: string) {
-  return db.select().from(settings).where(eq(settings.key, key)).get();
-}
-
-export function saveSetting(key: string, value: any) {
-  return db
-    .insert(settings)
-    .values({ key, value })
-    .onConflictDoUpdate({ target: settings.key, set: { value } })
-    .returning()
-    .get();
-}
-
-export function deleteSetting(key: string) {
-  return db.delete(settings).where(eq(settings.key, key)).returning().get();
 }

@@ -1,7 +1,6 @@
 export * from "./schema";
 export { db, sqlite, getUser } from "./db";
 export {
-  prepareDatabase,
   updateUsers,
   clearUsers,
   getAllUsers,
@@ -13,8 +12,5 @@ export {
   createScript,
   addLog,
   getRecentLogs,
-  getSetting,
-  saveSetting,
-  deleteSetting,
   deleteScript,
 } from "./queries";

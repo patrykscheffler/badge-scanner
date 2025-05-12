@@ -11,11 +11,6 @@ export type ScriptType = (typeof scriptTypes)[number];
 export const scanTypes = ["forbidden", "positive", "warning"] as const;
 export type ScanType = (typeof scanTypes)[number];
 
-export const settings = sqliteTable("settings", {
-  key: text("key").primaryKey(),
-  value: text("value", { mode: "json" }),
-});
-
 export const scripts = sqliteTable("scripts", {
   id: integer("id").primaryKey(),
   type: text("type", { enum: scriptTypes }),
@@ -43,7 +38,6 @@ export const logs = sqliteTable("logs", {
   reason: text("reason"),
 });
 
-export type Setting = typeof settings.$inferSelect;
 export type Script = typeof scripts.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Log = typeof logs.$inferSelect;
