@@ -9,7 +9,6 @@ import useColorScheme from "./hooks/useColorScheme";
 import Navigation from "./navigation";
 import useStore from "./stores/useStore";
 import { initListeners, initSocket } from "./socket/socket";
-import { prepareDatabase } from "./database/db";
 
 export default function App() {
   const setDeviceName = useStore((state) => state.setDeviceName);
@@ -32,7 +31,6 @@ export default function App() {
       initListeners(socket, deviceName);
     })();
 
-    prepareDatabase();
     setColorScheme(colorScheme);
   }, []);
 
