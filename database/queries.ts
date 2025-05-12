@@ -5,32 +5,20 @@ import { users, scripts, logs, ScriptType, ScanType } from "./schema";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 
 //Users
-export async function updateUsers(
-  data: UserFromApi[]
-): Promise<{ count: number } | false> {
+export function updateUsers(data: UserFromApi[]): { count: number } | false {
   if (!data || !data.length) return false;
 
-  await db.transaction(async (tx) => {
-    for (const row of data) {
-      await tx
-        .insert(users)
-        .values({
-          hash: row.hash,
-          accreditation: row?.accreditation,
-          groupId: row.events_groups_id,
-          propertyIds: row.user_properties_ids.split(",").map(Number),
-          userId: row.custom_user_id,
-        })
-        .onConflictDoUpdate({
-          target: users.hash,
-          set: {
-            accreditation: row?.accreditation,
-            groupId: row.events_groups_id,
-            propertyIds: row.user_properties_ids.split(",").map(Number),
-            userId: row.custom_user_id,
-          },
-        });
-    }
+  const usersToInsert = data.map((user) => ({
+    hash: user.hash,
+    userId: user.custom_user_id,
+    groupId: user.events_groups_id,
+    propertyIds: user.user_properties_ids.split(",").map(Number),
+    accreditation: user?.accreditation,
+  }));
+
+  db.transaction((tx) => {
+    tx.delete(users).run();
+    if (usersToInsert.length) tx.insert(users).values(usersToInsert).run();
   });
 
   const result = db
@@ -90,34 +78,25 @@ export function getScriptsByType(type: ScriptType) {
   return db.select().from(scripts).where(eq(scripts.type, type)).all();
 }
 
-export async function updateScripts(data: ScriptFromApi[]) {
+export function updateScripts(
+  data: ScriptFromApi[]
+): { count: number } | false {
   if (!data || !data.length) return false;
 
-  await db.transaction(async (tx) => {
-    for (const row of data) {
-      await tx
-        .insert(scripts)
-        .values({
-          id: row.id,
-          type: row.type as ScriptType,
-          order: row.order,
-          dateTo: row.to ? new Date(row.to) : null,
-          dateFrom: row.from ? new Date(row.from) : null,
-          groupIds: row.groups_ids,
-          propertyIds: row.properties_ids,
-        })
-        .onConflictDoUpdate({
-          target: scripts.id,
-          set: {
-            type: row.type as ScriptType,
-            order: row.order,
-            dateTo: row.to ? new Date(row.to) : null,
-            dateFrom: row.from ? new Date(row.from) : null,
-            groupIds: row.groups_ids,
-            propertyIds: row.properties_ids,
-          },
-        });
-    }
+  const scriptsToInsert = data.map((script) => ({
+    id: script.id,
+    type: script.type as ScriptType,
+    order: script.order,
+    dateTo: script.to ? new Date(script.to) : null,
+    dateFrom: script.from ? new Date(script.from) : null,
+    groupIds: script.groups_ids.split(",").map(Number),
+    propertyIds: script.properties_ids.split(",").map(Number),
+  }));
+
+  db.transaction((tx) => {
+    tx.delete(scripts).run();
+    if (scriptsToInsert.length)
+      tx.insert(scripts).values(scriptsToInsert).run();
   });
 
   const result = db
@@ -150,6 +129,9 @@ export function addLog(logData: {
     .get();
 }
 
-export function getRecentLogs(limit: number = 20) {
-  return db.select().from(logs).orderBy(desc(logs.date)).limit(limit).all();
+export function getRecentLogs(limit: number) {
+  if (limit)
+    return db.select().from(logs).orderBy(desc(logs.date)).limit(limit).all();
+
+  return db.select().from(logs).orderBy(desc(logs.date)).all();
 }

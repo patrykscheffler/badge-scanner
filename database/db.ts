@@ -14,11 +14,11 @@ import { ScriptFromApi, UserFromApi } from "../types/api";
 export const sqlite = SQLite.openDatabaseSync("db");
 export const db = drizzle(sqlite);
 
-export async function updateUsers(data: UserFromApi[]) {
+export function updateUsers(data: UserFromApi[]) {
   if (!data || !data.length) return;
 
   try {
-    const result = await updateUsersQuery(data);
+    const result = updateUsersQuery(data);
 
     useStore.setState({
       database: {
@@ -57,11 +57,11 @@ export function clearUsers() {
   }
 }
 
-export async function updateScripts(data: ScriptFromApi[]) {
+export function updateScripts(data: ScriptFromApi[]) {
   if (!data || !data.length) return;
 
   try {
-    const result = await updateScriptsQuery(data);
+    const result = updateScriptsQuery(data);
 
     useStore.setState({
       database: {

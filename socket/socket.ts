@@ -49,18 +49,18 @@ export const initListeners = (
     });
   });
 
-  socket.on("invalidate_scripts", async (data: ScriptFromApi[]) => {
+  socket.on("invalidate_scripts", (data: ScriptFromApi[]) => {
     console.info("invalidating scripts", data?.length);
 
-    await updateScripts(data);
+    updateScripts(data);
 
     socket.emit("invalidated_scripts", deviceName);
   });
 
-  socket.on("invalidate_users", async (data: UserFromApi[]) => {
+  socket.on("invalidate_users", (data: UserFromApi[]) => {
     console.info("invalidating users", data?.length);
 
-    await updateUsers(data);
+    updateUsers(data);
 
     socket.emit("invalidated_users", deviceName);
   });
