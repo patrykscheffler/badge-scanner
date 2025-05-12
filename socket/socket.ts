@@ -71,7 +71,7 @@ export const initListeners = (
     callback?.({ status: "ok" });
   });
 
-  socket.on("database", (database: any) => {
-    updateUsers(database);
-  });
+  // socket.on("database", (database: any) => {
+  //   updateUsers(database);
+  // });
 };
