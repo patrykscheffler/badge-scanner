@@ -7,7 +7,7 @@ import { RootTabScreenProps, Status } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { getUser } from "../database/db";
+import { getUser, addLog, getRecentLogs } from "../database/db";
 
 export default function ScannerScreen({
   navigation,
@@ -20,6 +20,7 @@ export default function ScannerScreen({
   const connected = useStore((state) => state.connected);
   const isReady = useStore((state) => state.isReady);
   const device = useStore((state) => state.device);
+  const socket = useStore((state) => state.socket);
 
   const scanning = isFocused && isReady;
 
@@ -31,6 +32,18 @@ export default function ScannerScreen({
 
       let status: Status = "forbidden";
       if (user) status = "positive";
+
+      addLog({
+        hash: lastScan,
+        type: status,
+        userId: user?.userId,
+      });
+
+      const recentLogs = getRecentLogs();
+
+      if (recentLogs && recentLogs.length > 0) {
+        socket?.emit("sync_logs", device?.name, recentLogs);
+      }
 
       navigation.navigate("Modal", { status });
     })();

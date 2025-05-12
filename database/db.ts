@@ -106,9 +106,9 @@ export function getRecentLogs(limit?: number) {
 }
 
 export function addLog(logData: {
-  hash?: string;
-  userId?: number;
+  hash: string;
   type: ScanType;
+  userId?: number;
   reason?: string;
 }) {
   try {
