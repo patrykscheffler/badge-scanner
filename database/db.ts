@@ -8,8 +8,12 @@ import {
   getUserByHash,
   updateScripts as updateScriptsQuery,
   clearScripts as clearScriptsQuery,
+  getRecentLogs as getRecentLogsQuery,
+  addLog as addLogQuery,
+  clearLogs as clearLogsQuery,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
+import { ScanType } from "./schema";
 
 export const sqlite = SQLite.openDatabaseSync("db");
 export const db = drizzle(sqlite);
@@ -88,5 +92,34 @@ export function clearScripts() {
     });
   } catch (error) {
     console.error("Error clearing scripts in database:", error);
+  }
+}
+
+export function getRecentLogs(limit?: number) {
+  try {
+    return getRecentLogsQuery(limit);
+  } catch (error) {
+    console.error("Error getting recent logs from database:", error);
+  }
+}
+
+export function addLog(logData: {
+  hash?: string;
+  userId?: number;
+  type: ScanType;
+  reason?: string;
+}) {
+  try {
+    return addLogQuery(logData);
+  } catch (error) {
+    console.error("Error adding log to database:", error);
+  }
+}
+
+export function clearLogs() {
+  try {
+    clearLogsQuery();
+  } catch (error) {
+    console.error("Error clearing logs from database:", error);
   }
 }

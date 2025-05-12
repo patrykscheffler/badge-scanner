@@ -129,9 +129,14 @@ export function addLog(logData: {
     .get();
 }
 
-export function getRecentLogs(limit: number) {
+export function getRecentLogs(limit?: number) {
   if (limit)
     return db.select().from(logs).orderBy(desc(logs.date)).limit(limit).all();
 
   return db.select().from(logs).orderBy(desc(logs.date)).all();
+}
+
+export function clearLogs() {
+  db.delete(logs);
+  return true;
 }
