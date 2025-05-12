@@ -11,6 +11,8 @@ import {
   getRecentLogs as getRecentLogsQuery,
   addLog as addLogQuery,
   clearLogs as clearLogsQuery,
+  getUserLogs as getUserLogsQuery,
+  clearUserLogs as clearUserLogsQuery,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 import { ScanType } from "./schema";
@@ -121,5 +123,21 @@ export function clearLogs() {
     clearLogsQuery();
   } catch (error) {
     console.error("Error clearing logs from database:", error);
+  }
+}
+
+export function getUserLogs(userHash: string) {
+  try {
+    return getUserLogsQuery(userHash);
+  } catch (error) {
+    console.error("Error getting user logs from database:", error);
+  }
+}
+
+export function clearUserLogs(userHash: string) {
+  try {
+    clearUserLogsQuery(userHash);
+  } catch (error) {
+    console.error("Error clearing user logs from database:", error);
   }
 }

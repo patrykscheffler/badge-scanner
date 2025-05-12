@@ -140,3 +140,17 @@ export function clearLogs() {
   db.delete(logs);
   return true;
 }
+
+export function getUserLogs(userHash: string) {
+  return db
+    .select()
+    .from(logs)
+    .where(eq(logs.hash, userHash))
+    .orderBy(desc(logs.date))
+    .all();
+}
+
+export function clearUserLogs(userHash: string) {
+  db.delete(logs).where(eq(logs.hash, userHash));
+  return true;
+}
