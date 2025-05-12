@@ -2,24 +2,33 @@ import { eq, desc, sql } from "drizzle-orm";
 
 import { db } from "./db";
 import { users, scripts, logs, ScriptType, ScanType } from "./schema";
+import { ScriptFromApi, UserFromApi } from "../types/api";
 
 //Users
-export function updateUsers(
-  database: Array<{ hash: string; accreditation: number }>
-): { count: number } | false {
-  if (!database || !database.length) return false;
+export async function updateUsers(
+  data: UserFromApi[]
+): Promise<{ count: number } | false> {
+  if (!data || !data.length) return false;
 
-  db.transaction(async (tx) => {
-    for (const row of database) {
+  await db.transaction(async (tx) => {
+    for (const row of data) {
       await tx
         .insert(users)
         .values({
           hash: row.hash,
-          accreditation: row.accreditation,
+          accreditation: row?.accreditation,
+          groupId: row.events_groups_id,
+          propertyIds: row.user_properties_ids.split(",").map(Number),
+          userId: row.custom_user_id,
         })
         .onConflictDoUpdate({
           target: users.hash,
-          set: { accreditation: row.accreditation },
+          set: {
+            accreditation: row?.accreditation,
+            groupId: row.events_groups_id,
+            propertyIds: row.user_properties_ids.split(",").map(Number),
+            userId: row.custom_user_id,
+          },
         });
     }
   });
@@ -45,13 +54,24 @@ export function getUserByHash(hash: string) {
   return db.select().from(users).where(eq(users.hash, hash)).get();
 }
 
-export function updateUser(hash: string, accreditation: number) {
+export function updateUser(user: UserFromApi) {
   return db
     .insert(users)
-    .values({ hash, accreditation })
+    .values({
+      hash: user.hash,
+      accreditation: user.accreditation,
+      groupId: user.events_groups_id,
+      propertyIds: user.user_properties_ids.split(",").map(Number),
+      userId: user.custom_user_id,
+    })
     .onConflictDoUpdate({
       target: users.hash,
-      set: { accreditation },
+      set: {
+        accreditation: user.accreditation,
+        groupId: user.events_groups_id,
+        propertyIds: user.user_properties_ids.split(",").map(Number),
+        userId: user.custom_user_id,
+      },
     })
     .returning()
     .get();
@@ -70,21 +90,47 @@ export function getScriptsByType(type: ScriptType) {
   return db.select().from(scripts).where(eq(scripts.type, type)).all();
 }
 
-export function createScript(scriptData: {
-  type: ScriptType;
-  order?: number;
-  dateTo?: Date;
-  dateFrom?: Date;
-  groupIds?: number[];
-  propertyIds?: number[];
-  soundFileId?: number;
-  imageFileId?: number;
-}) {
-  return db.insert(scripts).values(scriptData).returning().get();
+export async function updateScripts(data: ScriptFromApi[]) {
+  if (!data || !data.length) return false;
+
+  await db.transaction(async (tx) => {
+    for (const row of data) {
+      await tx
+        .insert(scripts)
+        .values({
+          id: row.id,
+          type: row.type as ScriptType,
+          order: row.order,
+          dateTo: row.to ? new Date(row.to) : null,
+          dateFrom: row.from ? new Date(row.from) : null,
+          groupIds: row.groups_ids,
+          propertyIds: row.properties_ids,
+        })
+        .onConflictDoUpdate({
+          target: scripts.id,
+          set: {
+            type: row.type as ScriptType,
+            order: row.order,
+            dateTo: row.to ? new Date(row.to) : null,
+            dateFrom: row.from ? new Date(row.from) : null,
+            groupIds: row.groups_ids,
+            propertyIds: row.properties_ids,
+          },
+        });
+    }
+  });
+
+  const result = db
+    .select({ count: sql<number>`count(*)` })
+    .from(scripts)
+    .get();
+
+  return { count: result?.count ?? 0 };
 }
 
-export function deleteScript(scriptId: number) {
-  return db.delete(scripts).where(eq(scripts.id, scriptId)).returning().get();
+export function clearScripts() {
+  db.delete(scripts);
+  return true;
 }
 
 //Logs

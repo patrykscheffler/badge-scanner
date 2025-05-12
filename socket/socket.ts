@@ -1,8 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import io from "socket.io-client";
 
-import { clearUsers, updateUsers } from "../database/db";
+import { clearUsers, updateUsers, updateScripts } from "../database/db";
 import useStore from "../stores/useStore";
+import { ScriptFromApi, UserFromApi } from "../types/api";
 
 export const initSocket = (): SocketIOClient.Socket =>
   io(process.env.EXPO_PUBLIC_API_URL, {
@@ -48,16 +49,18 @@ export const initListeners = (
     });
   });
 
-  socket.on("invalidate_scripts", async (data: any) => {
+  socket.on("invalidate_scripts", async (data: ScriptFromApi[]) => {
     console.info("invalidating scripts", data?.length);
+
+    await updateScripts(data);
 
     socket.emit("invalidated_scripts", deviceName);
   });
 
-  socket.on("invalidate_users", async (data: any) => {
+  socket.on("invalidate_users", async (data: UserFromApi[]) => {
     console.info("invalidating users", data?.length);
 
-    updateUsers(data);
+    await updateUsers(data);
 
     socket.emit("invalidated_users", deviceName);
   });

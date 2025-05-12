@@ -9,8 +9,8 @@ export {
   deleteUser,
   getAllScripts,
   getScriptsByType,
-  createScript,
   addLog,
   getRecentLogs,
-  deleteScript,
+  updateScripts,
+  clearScripts,
 } from "./queries";

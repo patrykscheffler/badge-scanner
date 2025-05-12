@@ -6,18 +6,19 @@ import {
   updateUsers as updateUsersQuery,
   clearUsers as clearUsersQuery,
   getUserByHash,
+  updateScripts as updateScriptsQuery,
+  clearScripts as clearScriptsQuery,
 } from "./queries";
+import { ScriptFromApi, UserFromApi } from "../types/api";
 
 export const sqlite = SQLite.openDatabaseSync("db");
 export const db = drizzle(sqlite);
 
-export function updateUsers(
-  database: Array<{ hash: string; accreditation: number }>
-) {
-  if (!database || !database.length) return;
+export async function updateUsers(data: UserFromApi[]) {
+  if (!data || !data.length) return;
 
   try {
-    const result = updateUsersQuery(database);
+    const result = await updateUsersQuery(data);
 
     useStore.setState({
       database: {
@@ -48,5 +49,31 @@ export function clearUsers() {
     });
   } catch (error) {
     console.error("Error clearing users in database:", error);
+  }
+}
+
+export async function updateScripts(data: ScriptFromApi[]) {
+  if (!data || !data.length) return;
+
+  try {
+    const result = await updateScriptsQuery(data);
+
+    useStore.setState({
+      database: { lastUpdate: new Date(), scripts: result ? result.count : 0 },
+    });
+  } catch (error) {
+    console.error("Error updating scripts in database:", error);
+  }
+}
+
+export function clearScripts() {
+  try {
+    clearScriptsQuery();
+
+    useStore.setState({
+      database: { lastUpdate: new Date(), scripts: 0 },
+    });
+  } catch (error) {
+    console.error("Error clearing scripts in database:", error);
   }
 }
