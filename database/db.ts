@@ -22,6 +22,7 @@ export async function updateUsers(data: UserFromApi[]) {
 
     useStore.setState({
       database: {
+        ...useStore.getState().database,
         lastUpdate: new Date(),
         users: result ? result.count : 0,
       },
@@ -45,7 +46,11 @@ export function clearUsers() {
     clearUsersQuery();
 
     useStore.setState({
-      database: { lastUpdate: new Date(), users: 0 },
+      database: {
+        ...useStore.getState().database,
+        lastUpdate: new Date(),
+        users: 0,
+      },
     });
   } catch (error) {
     console.error("Error clearing users in database:", error);
@@ -59,7 +64,11 @@ export async function updateScripts(data: ScriptFromApi[]) {
     const result = await updateScriptsQuery(data);
 
     useStore.setState({
-      database: { lastUpdate: new Date(), scripts: result ? result.count : 0 },
+      database: {
+        ...useStore.getState().database,
+        lastUpdate: new Date(),
+        scripts: result ? result.count : 0,
+      },
     });
   } catch (error) {
     console.error("Error updating scripts in database:", error);
@@ -71,7 +80,11 @@ export function clearScripts() {
     clearScriptsQuery();
 
     useStore.setState({
-      database: { lastUpdate: new Date(), scripts: 0 },
+      database: {
+        ...useStore.getState().database,
+        lastUpdate: new Date(),
+        scripts: 0,
+      },
     });
   } catch (error) {
     console.error("Error clearing scripts in database:", error);
