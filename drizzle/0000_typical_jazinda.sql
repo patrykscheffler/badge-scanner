@@ -17,11 +17,6 @@ CREATE TABLE `scripts` (
 	`property_ids` text
 );
 --> statement-breakpoint
-CREATE TABLE `settings` (
-	`key` text PRIMARY KEY NOT NULL,
-	`value` text
-);
---> statement-breakpoint
 CREATE TABLE `users` (
 	`user_id` integer PRIMARY KEY NOT NULL,
 	`hash` text,

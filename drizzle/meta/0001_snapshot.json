@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "cce676e5-e71f-4eea-a8ba-5d0ce955bdbe",
-  "prevId": "c5d1e6ba-deeb-4fb6-8c9c-b53065352347",
+  "id": "901bdf44-1661-4d03-8702-cf324cb6c07f",
+  "prevId": "a909de57-8f9b-4f15-900d-fb16afb4547e",
   "tables": {
     "logs": {
       "name": "logs",
@@ -14,20 +14,6 @@
           "notNull": true,
           "autoincrement": true
         },
-        "date": {
-          "name": "date",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "hash": {
-          "name": "hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "integer",
@@ -35,19 +21,41 @@
           "notNull": false,
           "autoincrement": false
         },
-        "type": {
-          "name": "type",
-          "type": "text",
+        "script_id": {
+          "name": "script_id",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "reason": {
-          "name": "reason",
-          "type": "text",
+        "effect": {
+          "name": "effect",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "effect_details": {
+          "name": "effect_details",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "synced": {
+          "name": "synced",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": false
         }
       },
       "indexes": {},
@@ -104,6 +112,13 @@
         },
         "property_ids": {
           "name": "property_ids",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "semafor_mode": {
+          "name": "semafor_mode",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -167,7 +182,9 @@
   "_meta": {
     "schemas": {},
     "tables": {},
-    "columns": {}
+    "columns": {
+      "\"logs\".\"date\"": "\"logs\".\"created_at\""
+    }
   },
   "internal": {
     "indexes": {}

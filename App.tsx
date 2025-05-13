@@ -1,16 +1,21 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import tw, { useAppColorScheme, useDeviceContext } from "twrnc";
+import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { View, Text } from "react-native";
 
 import useCachedResources from "./hooks/useCachedResources";
 import useColorScheme from "./hooks/useColorScheme";
+import migrations from "./drizzle/migrations";
 import Navigation from "./navigation";
 import useStore from "./stores/useStore";
 import { initListeners, initSocket } from "./socket/socket";
+import { db } from "./database";
 
 export default function App() {
+  const { success, error } = useMigrations(db, migrations);
   const setDeviceName = useStore((state) => state.setDeviceName);
 
   const isLoadingComplete = useCachedResources();
@@ -22,7 +27,7 @@ export default function App() {
   const [_appColorScheme, _toggleColorScheme, setColorScheme] =
     useAppColorScheme(tw);
 
-  React.useEffect(() => {
+  useEffect(() => {
     (async () => {
       const deviceName = await AsyncStorage.getItem("device_name");
       setDeviceName(deviceName);
@@ -33,6 +38,22 @@ export default function App() {
 
     setColorScheme(colorScheme);
   }, []);
+
+  if (error) {
+    return (
+      <View>
+        <Text>Migration error: {error.message}</Text>
+      </View>
+    );
+  }
+
+  if (!success) {
+    return (
+      <View>
+        <Text>Migration is in progress...</Text>
+      </View>
+    );
+  }
 
   if (!isLoadingComplete) {
     return null;

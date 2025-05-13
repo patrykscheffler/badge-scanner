@@ -8,8 +8,8 @@ export const scriptTypes = [
 ] as const;
 export type ScriptType = (typeof scriptTypes)[number];
 
-export const scanTypes = ["forbidden", "positive", "warning"] as const;
-export type ScanType = (typeof scanTypes)[number];
+export const semaforModes = ["in", "out"] as const;
+export type SemaforMode = (typeof semaforModes)[number];
 
 export const scripts = sqliteTable("scripts", {
   id: integer("id").primaryKey(),
@@ -19,6 +19,7 @@ export const scripts = sqliteTable("scripts", {
   dateFrom: integer("date_from", { mode: "timestamp" }),
   groupIds: text("group_ids", { mode: "json" }),
   propertyIds: text("property_ids", { mode: "json" }),
+  semaforMode: text("semafor_mode", { enum: semaforModes }),
 });
 
 export const users = sqliteTable("users", {
@@ -31,11 +32,12 @@ export const users = sqliteTable("users", {
 
 export const logs = sqliteTable("logs", {
   id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
-  date: integer("date", { mode: "timestamp" }),
-  hash: text("hash"),
   userId: integer("user_id"),
-  type: text("type", { enum: scanTypes }),
-  reason: text("reason"),
+  scriptId: integer("script_id"),
+  effect: integer("effect"),
+  effectDetails: integer("effect_details"),
+  createdAt: integer("created_at", { mode: "timestamp" }),
+  synced: integer("synced", { mode: "boolean" }).default(false),
 });
 
 export type Script = typeof scripts.$inferSelect;

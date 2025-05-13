@@ -1,7 +1,7 @@
 import { eq, desc, sql } from "drizzle-orm";
 
 import { db } from "./db";
-import { users, scripts, logs, ScriptType, ScanType } from "./schema";
+import { users, scripts, logs, ScriptType, Log } from "./schema";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 
 //Users
@@ -12,8 +12,8 @@ export function updateUsers(data: UserFromApi[]): { count: number } | false {
     hash: user.hash,
     userId: user.custom_user_id,
     groupId: user.events_groups_id,
-    propertyIds: user.user_properties_ids.split(",").map(Number),
-    accreditation: user?.accreditation,
+    propertyIds: user.user_properties_ids?.split(",").map(Number),
+    accreditation: user.accreditation,
   }));
 
   db.transaction((tx) => {
@@ -49,7 +49,7 @@ export function updateUser(user: UserFromApi) {
       hash: user.hash,
       accreditation: user.accreditation,
       groupId: user.events_groups_id,
-      propertyIds: user.user_properties_ids.split(",").map(Number),
+      propertyIds: user.user_properties_ids?.split(",").map(Number),
       userId: user.custom_user_id,
     })
     .onConflictDoUpdate({
@@ -57,7 +57,7 @@ export function updateUser(user: UserFromApi) {
       set: {
         accreditation: user.accreditation,
         groupId: user.events_groups_id,
-        propertyIds: user.user_properties_ids.split(",").map(Number),
+        propertyIds: user.user_properties_ids?.split(",").map(Number),
         userId: user.custom_user_id,
       },
     })
@@ -89,8 +89,8 @@ export function updateScripts(
     order: script.order,
     dateTo: script.to ? new Date(script.to) : null,
     dateFrom: script.from ? new Date(script.from) : null,
-    groupIds: script.groups_ids.split(",").map(Number),
-    propertyIds: script.properties_ids.split(",").map(Number),
+    groupIds: script.groups_ids?.split(",").map(Number),
+    propertyIds: script.properties_ids?.split(",").map(Number),
   }));
 
   db.transaction((tx) => {
@@ -113,17 +113,12 @@ export function clearScripts() {
 }
 
 //Logs
-export function addLog(logData: {
-  hash?: string;
-  userId?: number;
-  type: ScanType;
-  reason?: string;
-}) {
+export function addLog(logData: Partial<Log>) {
   return db
     .insert(logs)
     .values({
       ...logData,
-      date: new Date(),
+      createdAt: new Date(),
     })
     .returning()
     .get();
@@ -131,9 +126,14 @@ export function addLog(logData: {
 
 export function getRecentLogs(limit?: number) {
   if (limit)
-    return db.select().from(logs).orderBy(desc(logs.date)).limit(limit).all();
+    return db
+      .select()
+      .from(logs)
+      .orderBy(desc(logs.createdAt))
+      .limit(limit)
+      .all();
 
-  return db.select().from(logs).orderBy(desc(logs.date)).all();
+  return db.select().from(logs).orderBy(desc(logs.createdAt)).all();
 }
 
 export function clearLogs() {
@@ -141,16 +141,16 @@ export function clearLogs() {
   return true;
 }
 
-export function getUserLogs(userHash: string) {
+export function getUserLogs(userId: number) {
   return db
     .select()
     .from(logs)
-    .where(eq(logs.hash, userHash))
-    .orderBy(desc(logs.date))
+    .where(eq(logs.userId, userId))
+    .orderBy(desc(logs.createdAt))
     .all();
 }
 
-export function clearUserLogs(userHash: string) {
-  db.delete(logs).where(eq(logs.hash, userHash));
+export function clearUserLogs(userId: number) {
+  db.delete(logs).where(eq(logs.userId, userId));
   return true;
 }

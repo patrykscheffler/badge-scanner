@@ -3,11 +3,11 @@ import React from "react";
 import { View, Text, TextInput } from "react-native";
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 
-import { RootTabScreenProps, Status } from "../types";
+import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { getUser } from "../database/db";
+import { scanBadge } from "../database/db";
 
 export default function ScannerScreen({
   navigation,
@@ -27,12 +27,8 @@ export default function ScannerScreen({
     if (!lastScan) return;
 
     (() => {
-      const user = getUser(lastScan);
-
-      let status: Status = "forbidden";
-      if (user) status = "positive";
-
-      navigation.navigate("Modal", { status });
+      const status = scanBadge(lastScan);
+      if (status) navigation.navigate("Modal", { status });
     })();
 
     // Clear value to allow scanning the same badge again

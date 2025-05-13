@@ -3,7 +3,7 @@ export type UserFromApi = {
   custom_user_id: number;
   events_groups_id: number;
   user_properties_ids: string;
-  accreditation?: number;
+  accreditation: number;
 };
 
 export type ScriptFromApi = {
@@ -12,6 +12,7 @@ export type ScriptFromApi = {
   order: number;
   from: string;
   to: string;
-  groups_ids: string;
-  properties_ids: string;
+  groups_ids: string | null;
+  properties_ids: string | null;
+  semafor_mode: string | null;
 };

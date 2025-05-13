@@ -9,11 +9,11 @@ import {
   useCameraPermissions,
 } from "expo-camera";
 
-import { RootTabScreenProps, Status } from "../types";
+import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { getUser } from "../database/db";
+import { scanBadge } from "../database/db";
 
 export default function CameraScreen({
   navigation,
@@ -33,14 +33,10 @@ export default function CameraScreen({
     if (!lastScan) return;
 
     (() => {
-      const user = getUser(lastScan);
       playSound();
 
-      let status: Status = "forbidden";
-      if (user?.accreditation === 1) status = "positive";
-      else if (user?.accreditation === 4) status = "warning";
-
-      navigation.navigate("Modal", { status });
+      const status = scanBadge(lastScan);
+      if (status) navigation.navigate("Modal", { status });
     })();
 
     // Clear value to allow scanning the same badge again
@@ -93,7 +89,6 @@ export default function CameraScreen({
   };
 
   const handleBarCodeScanned = ({ data }: BarcodeScanningResult) => {
-    console.log("scan", data);
     const scan = data.match(/\/g\/([^/]+)$/)?.[1];
     if (scan) setLastScan(scan);
   };

@@ -15,7 +15,8 @@ import {
   clearUserLogs as clearUserLogsQuery,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
-import { ScanType } from "./schema";
+import { Log } from "./schema";
+import { Status } from "../types";
 
 export const sqlite = SQLite.openDatabaseSync("db");
 export const db = drizzle(sqlite);
@@ -105,12 +106,7 @@ export function getRecentLogs(limit?: number) {
   }
 }
 
-export function addLog(logData: {
-  hash?: string;
-  userId?: number;
-  type: ScanType;
-  reason?: string;
-}) {
+export function addLog(logData: Partial<Log>) {
   try {
     return addLogQuery(logData);
   } catch (error) {
@@ -126,18 +122,28 @@ export function clearLogs() {
   }
 }
 
-export function getUserLogs(userHash: string) {
+export function getUserLogs(userId: number) {
   try {
-    return getUserLogsQuery(userHash);
+    return getUserLogsQuery(userId);
   } catch (error) {
     console.error("Error getting user logs from database:", error);
   }
 }
 
-export function clearUserLogs(userHash: string) {
+export function clearUserLogs(userId: number) {
   try {
-    clearUserLogsQuery(userHash);
+    clearUserLogsQuery(userId);
   } catch (error) {
     console.error("Error clearing user logs from database:", error);
   }
+}
+
+export function scanBadge(hash: string): Status | null {
+  const user = getUser(hash);
+  if (!user) return "forbidden";
+  if (user.accreditation === 4) return "warning";
+
+  if (user.accreditation === 1) return "positive";
+
+  return null;
 }
