@@ -1,19 +1,19 @@
 import tw from "twrnc";
 import React from "react";
 import { Audio } from "expo-av";
-import { TouchableOpacity, View, Text, TextInput } from "react-native";
-import { useFocusEffect, useIsFocused } from "@react-navigation/native";
+import { TouchableOpacity, View, Text } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import {
   BarcodeScanningResult,
   CameraView,
   useCameraPermissions,
 } from "expo-camera";
 
-import { RootTabScreenProps, Status } from "../types";
+import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { getBadge } from "../database/db";
+import { scanBadge } from "../database/db";
 
 export default function CameraScreen({
   navigation,
@@ -32,15 +32,11 @@ export default function CameraScreen({
   React.useEffect(() => {
     if (!lastScan) return;
 
-    (async () => {
-      const badge = await getBadge(lastScan);
+    (() => {
       playSound();
 
-      let status: Status = "forbidden";
-      if (badge?.accreditation === 1) status = "positive";
-      else if (badge?.accreditation === 4) status = "warning";
-
-      navigation.navigate("Modal", { status });
+      const status = scanBadge(lastScan);
+      if (status) navigation.navigate("Modal", { status });
     })();
 
     // Clear value to allow scanning the same badge again
@@ -93,7 +89,6 @@ export default function CameraScreen({
   };
 
   const handleBarCodeScanned = ({ data }: BarcodeScanningResult) => {
-    console.log("scan", data);
     const scan = data.match(/\/g\/([^/]+)$/)?.[1];
     if (scan) setLastScan(scan);
   };

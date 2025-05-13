@@ -1,6 +1,5 @@
-import { StatusBar } from "expo-status-bar";
+import React from "react";
 import {
-  Platform,
   View,
   Text,
   ScrollView,
@@ -9,10 +8,10 @@ import {
 } from "react-native";
 import tw, { useAppColorScheme } from "twrnc";
 import * as Application from "expo-application";
-import useStore from "../stores/useStore";
-import React from "react";
 import { Feather } from "@expo/vector-icons";
 import { format, parseISO } from "date-fns";
+
+import useStore from "../stores/useStore";
 
 const SettingsScreen: React.FC = () => {
   const event = useStore((state) => state.event);
@@ -56,8 +55,8 @@ const SettingsScreen: React.FC = () => {
             <TextValue>{event?.name}</TextValue>
           </SettingsRow>
           <SettingsRow>
-            <TextLabel>Badges</TextLabel>
-            <TextValue>{database?.badges}</TextValue>
+            <TextLabel>Users</TextLabel>
+            <TextValue>{database?.users}</TextValue>
           </SettingsRow>
           <SettingsRow>
             <TextLabel>Last sync</TextLabel>

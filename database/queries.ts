@@ -1,0 +1,156 @@
+import { eq, desc, sql } from "drizzle-orm";
+
+import { db } from "./db";
+import { users, scripts, logs, ScriptType, Log } from "./schema";
+import { ScriptFromApi, UserFromApi } from "../types/api";
+
+//Users
+export function updateUsers(data: UserFromApi[]): { count: number } | false {
+  if (!data || !data.length) return false;
+
+  const usersToInsert = data.map((user) => ({
+    hash: user.hash,
+    userId: user.custom_user_id,
+    groupId: user.events_groups_id,
+    propertyIds: user.user_properties_ids?.split(",").map(Number),
+    accreditation: user.accreditation,
+  }));
+
+  db.transaction((tx) => {
+    tx.delete(users).run();
+    if (usersToInsert.length) tx.insert(users).values(usersToInsert).run();
+  });
+
+  const result = db
+    .select({ count: sql<number>`count(*)` })
+    .from(users)
+    .get();
+
+  return { count: result?.count ?? 0 };
+}
+
+export function clearUsers() {
+  db.delete(users);
+  return true;
+}
+
+export function getAllUsers() {
+  return db.select().from(users).all();
+}
+
+export function getUserByHash(hash: string) {
+  return db.select().from(users).where(eq(users.hash, hash)).get();
+}
+
+export function updateUser(user: UserFromApi) {
+  return db
+    .insert(users)
+    .values({
+      hash: user.hash,
+      accreditation: user.accreditation,
+      groupId: user.events_groups_id,
+      propertyIds: user.user_properties_ids?.split(",").map(Number),
+      userId: user.custom_user_id,
+    })
+    .onConflictDoUpdate({
+      target: users.hash,
+      set: {
+        accreditation: user.accreditation,
+        groupId: user.events_groups_id,
+        propertyIds: user.user_properties_ids?.split(",").map(Number),
+        userId: user.custom_user_id,
+      },
+    })
+    .returning()
+    .get();
+}
+
+export function deleteUser(hash: string) {
+  return db.delete(users).where(eq(users.hash, hash)).returning().get();
+}
+
+//Scripts
+export function getAllScripts() {
+  return db.select().from(scripts).all();
+}
+
+export function getScriptsByType(type: ScriptType) {
+  return db.select().from(scripts).where(eq(scripts.type, type)).all();
+}
+
+export function updateScripts(
+  data: ScriptFromApi[]
+): { count: number } | false {
+  if (!data || !data.length) return false;
+
+  const scriptsToInsert = data.map((script) => ({
+    id: script.id,
+    type: script.type as ScriptType,
+    order: script.order,
+    dateTo: script.to ? new Date(script.to) : null,
+    dateFrom: script.from ? new Date(script.from) : null,
+    groupIds: script.groups_ids?.split(",").map(Number),
+    propertyIds: script.properties_ids?.split(",").map(Number),
+  }));
+
+  db.transaction((tx) => {
+    tx.delete(scripts).run();
+    if (scriptsToInsert.length)
+      tx.insert(scripts).values(scriptsToInsert).run();
+  });
+
+  const result = db
+    .select({ count: sql<number>`count(*)` })
+    .from(scripts)
+    .get();
+
+  return { count: result?.count ?? 0 };
+}
+
+export function clearScripts() {
+  db.delete(scripts);
+  return true;
+}
+
+//Logs
+export function addLog(logData: Partial<Log>) {
+  return db
+    .insert(logs)
+    .values({
+      ...logData,
+      createdAt: new Date(),
+    })
+    .returning()
+    .get();
+}
+
+export function getRecentLogs(limit?: number) {
+  if (limit)
+    return db
+      .select()
+      .from(logs)
+      .orderBy(desc(logs.createdAt))
+      .limit(limit)
+      .all();
+
+  return db.select().from(logs).orderBy(desc(logs.createdAt)).all();
+}
+
+export function clearLogs() {
+  db.delete(logs);
+  return true;
+}
+
+export function getUserLogs(userId: number) {
+  return db
+    .select()
+    .from(logs)
+    .where(eq(logs.userId, userId))
+    .orderBy(desc(logs.createdAt))
+    .all();
+}
+
+export function clearUserLogs(userId: number) {
+  db.delete(logs).where(eq(logs.userId, userId));
+  return true;
+}

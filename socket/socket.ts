@@ -1,8 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import io from "socket.io-client";
 
-import { clearDatabase, updateDatabase } from "../database/db";
+import { clearUsers, updateUsers, updateScripts } from "../database/db";
 import useStore from "../stores/useStore";
+import { ScriptFromApi, UserFromApi } from "../types/api";
 
 export const initSocket = (): SocketIOClient.Socket =>
   io(process.env.EXPO_PUBLIC_API_URL, {
@@ -39,7 +40,7 @@ export const initListeners = (
   socket.on("set_device", async (device: any) => {
     const currentEvent = useStore.getState().event;
     if (currentEvent?.name !== device?.event?.name) {
-      clearDatabase();
+      clearUsers();
     }
     await AsyncStorage.setItem("device_name", device?.name || "");
     useStore.setState({
@@ -48,16 +49,18 @@ export const initListeners = (
     });
   });
 
-  socket.on("invalidate_scripts", async (data: any) => {
+  socket.on("invalidate_scripts", (data: ScriptFromApi[]) => {
     console.info("invalidating scripts", data?.length);
+
+    updateScripts(data);
 
     socket.emit("invalidated_scripts", deviceName);
   });
 
-  socket.on("invalidate_users", async (data: any) => {
+  socket.on("invalidate_users", (data: UserFromApi[]) => {
     console.info("invalidating users", data?.length);
 
-    updateDatabase(data);
+    updateUsers(data);
 
     socket.emit("invalidated_users", deviceName);
   });
@@ -66,9 +69,5 @@ export const initListeners = (
     console.info("receiving script file", file?.name);
 
     callback?.({ status: "ok" });
-  });
-
-  socket.on("database", (database: any) => {
-    updateDatabase(database);
   });
 };

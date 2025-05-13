@@ -1,69 +1,149 @@
 import * as SQLite from "expo-sqlite";
+import { drizzle } from "drizzle-orm/expo-sqlite";
 
 import useStore from "../stores/useStore";
+import {
+  updateUsers as updateUsersQuery,
+  clearUsers as clearUsersQuery,
+  getUserByHash,
+  updateScripts as updateScriptsQuery,
+  clearScripts as clearScriptsQuery,
+  getRecentLogs as getRecentLogsQuery,
+  addLog as addLogQuery,
+  clearLogs as clearLogsQuery,
+  getUserLogs as getUserLogsQuery,
+  clearUserLogs as clearUserLogsQuery,
+} from "./queries";
+import { ScriptFromApi, UserFromApi } from "../types/api";
+import { Log } from "./schema";
+import { Status } from "../types";
 
-type Badge = { hash: string; accreditation: number };
+export const sqlite = SQLite.openDatabaseSync("db");
+export const db = drizzle(sqlite);
 
-export const db = SQLite.openDatabaseSync("db");
+export function updateUsers(data: UserFromApi[]) {
+  if (!data || !data.length) return;
 
-export async function prepareDatabase() {
   try {
-    await db.execAsync(`
-      PRAGMA journal_mode = WAL;
-      CREATE TABLE IF NOT EXISTS badges (hash text PRIMARY KEY NOT NULL, accreditation int);
-    `);
-  } catch (error) {
-    console.error("Error preparing database:", error);
-  }
-}
-
-export async function updateDatabase(database: Badge[]) {
-  if (!database) return;
-
-  const statement = db.prepareSync(
-    "INSERT INTO badges (hash, accreditation) VALUES (?, ?) ON CONFLICT (hash) DO UPDATE SET accreditation = EXCLUDED.accreditation"
-  );
-  try {
-    for (const row of database) {
-      await statement.executeAsync(row.hash, row.accreditation);
-    }
-
-    const result = await db.getFirstAsync<{ count: number }>(
-      "SELECT COUNT(*) AS count FROM badges"
-    );
-    const badges = result?.count ?? 0;
+    const result = updateUsersQuery(data);
 
     useStore.setState({
-      database: { lastUpdate: new Date(), badges },
+      database: {
+        ...useStore.getState().database,
+        lastUpdate: new Date(),
+        users: result ? result.count : 0,
+      },
       isReady: true,
     });
   } catch (error) {
-    console.error("Error updating database:", error);
-  } finally {
-    statement.finalizeSync();
+    console.error("Error updating users in database:", error);
   }
 }
 
-export async function getBadge(hash: string) {
+export function getUser(hash: string) {
   try {
-    const badge = await db.getFirstAsync<Badge>(
-      "SELECT * FROM badges WHERE hash LIKE ?",
-      hash
-    );
-    return badge;
+    return getUserByHash(hash);
   } catch (error) {
-    console.error("Error getting badge:", error);
+    console.error("Error getting user from database:", error);
   }
 }
 
-export async function clearDatabase() {
+export function clearUsers() {
   try {
-    await db.runAsync("DELETE FROM badges");
+    clearUsersQuery();
 
     useStore.setState({
-      database: { lastUpdate: new Date(), badges: 0 },
+      database: {
+        ...useStore.getState().database,
+        lastUpdate: new Date(),
+        users: 0,
+      },
     });
   } catch (error) {
-    console.error("Error clearing database:", error);
+    console.error("Error clearing users in database:", error);
   }
+}
+
+export function updateScripts(data: ScriptFromApi[]) {
+  if (!data || !data.length) return;
+
+  try {
+    const result = updateScriptsQuery(data);
+
+    useStore.setState({
+      database: {
+        ...useStore.getState().database,
+        lastUpdate: new Date(),
+        scripts: result ? result.count : 0,
+      },
+    });
+  } catch (error) {
+    console.error("Error updating scripts in database:", error);
+  }
+}
+
+export function clearScripts() {
+  try {
+    clearScriptsQuery();
+
+    useStore.setState({
+      database: {
+        ...useStore.getState().database,
+        lastUpdate: new Date(),
+        scripts: 0,
+      },
+    });
+  } catch (error) {
+    console.error("Error clearing scripts in database:", error);
+  }
+}
+
+export function getRecentLogs(limit?: number) {
+  try {
+    return getRecentLogsQuery(limit);
+  } catch (error) {
+    console.error("Error getting recent logs from database:", error);
+  }
+}
+
+export function addLog(logData: Partial<Log>) {
+  try {
+    return addLogQuery(logData);
+  } catch (error) {
+    console.error("Error adding log to database:", error);
+  }
+}
+
+export function clearLogs() {
+  try {
+    clearLogsQuery();
+  } catch (error) {
+    console.error("Error clearing logs from database:", error);
+  }
+}
+
+export function getUserLogs(userId: number) {
+  try {
+    return getUserLogsQuery(userId);
+  } catch (error) {
+    console.error("Error getting user logs from database:", error);
+  }
+}
+
+export function clearUserLogs(userId: number) {
+  try {
+    clearUserLogsQuery(userId);
+  } catch (error) {
+    console.error("Error clearing user logs from database:", error);
+  }
+}
+
+export function scanBadge(hash: string): Status | null {
+  const user = getUser(hash);
+  if (!user) return "forbidden";
+  if (user.accreditation === 4) return "warning";
+
+  if (user.accreditation === 1) return "positive";
+
+  return null;
 }

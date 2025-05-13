@@ -5,12 +5,12 @@ import {
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import * as React from "react";
-import { ColorSchemeName, Pressable, Text } from "react-native";
-import tw from "twrnc";
+import { ColorSchemeName } from "react-native";
+// import tw from "twrnc";
 
 import ModalScreen from "../screens/ModalScreen";
 import NotFoundScreen from "../screens/NotFoundScreen";
-import SettingsScreen from "../screens/SettingsScreen";
+// import SettingsScreen from "../screens/SettingsScreen";
 import { RootStackParamList } from "../types";
 import LinkingConfiguration from "./LinkingConfiguration";
 import Root from "./Root";

@@ -10,6 +10,8 @@ import {
 } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+export * from "./database/schema";
+
 declare global {
   namespace ReactNavigation {
     interface RootParamList extends RootStackParamList {}

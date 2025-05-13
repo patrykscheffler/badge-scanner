@@ -3,11 +3,11 @@ import React from "react";
 import { View, Text, TextInput } from "react-native";
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 
-import { RootTabScreenProps, Status } from "../types";
+import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { getBadge } from "../database/db";
+import { scanBadge } from "../database/db";
 
 export default function ScannerScreen({
   navigation,
@@ -20,19 +20,16 @@ export default function ScannerScreen({
   const connected = useStore((state) => state.connected);
   const isReady = useStore((state) => state.isReady);
   const device = useStore((state) => state.device);
+  const socket = useStore((state) => state.socket);
 
   const scanning = isFocused && isReady;
 
   React.useEffect(() => {
     if (!lastScan) return;
 
-    (async () => {
-      const badge = await getBadge(lastScan);
-
-      let status: Status = "forbidden";
-      if (badge) status = "positive";
-
-      navigation.navigate("Modal", { status });
+    (() => {
+      const status = scanBadge(lastScan);
+      if (status) navigation.navigate("Modal", { status });
     })();
 
     // Clear value to allow scanning the same badge again
