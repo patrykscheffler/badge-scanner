@@ -1,6 +1,5 @@
 import * as SQLite from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
-import { Socket } from "socket.io-client";
 import { eq, and, lt, gte, asc, or } from "drizzle-orm";
 
 import useStore from "../stores/useStore";
@@ -18,7 +17,7 @@ import {
   updateLog as updateLogQuery,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
-import { Log, scripts, User, logs, users } from "./schema";
+import { Log, scripts, User } from "./schema";
 import { Status } from "../types";
 import LogEffects from "../constants/LogEffects";
 
@@ -151,14 +150,14 @@ export function clearUserLogs(userId: number) {
 }
 
 export const syncLogs = ({
-  socket,
   logId,
   attempt = 0,
 }: {
-  socket: Socket;
   logId?: number;
   attempt?: number;
 }) => {
+  const socket = useStore((state) => state.socket);
+
   if (attempt >= 5 || !socket) return;
 
   const device = useStore((state) => state.device);
@@ -174,20 +173,21 @@ export const syncLogs = ({
       logs,
       (error: any, response: { status: "ok" | "error" }) => {
         if (error) {
-          syncLogs({ socket, logId, attempt: attempt + 1 });
+          syncLogs({ logId, attempt: attempt + 1 });
         } else {
           if (response.status === "ok" && logId) {
             updateLog(logId, { synced: true });
           } else {
-            syncLogs({ socket, logId, attempt: attempt + 1 });
+            syncLogs({ logId, attempt: attempt + 1 });
           }
         }
       }
     );
 };
 
-export function scanBadge(hash: string, socket: Socket | null): Status | null {
+export function scanBadge(hash: string): Status | null {
   const user = getUser(hash);
+
   let log: Log | undefined;
 
   if (!user) {
@@ -195,7 +195,7 @@ export function scanBadge(hash: string, socket: Socket | null): Status | null {
       effect: LogEffects.effect.device_forbidden_scan,
     });
 
-    if (socket) syncLogs({ socket, logId: log?.id });
+    syncLogs({ logId: log?.id });
 
     return "forbidden";
   }
@@ -205,13 +205,13 @@ export function scanBadge(hash: string, socket: Socket | null): Status | null {
       effect: LogEffects.effect.device_warning_scan,
     });
 
-    if (socket) syncLogs({ socket, logId: log?.id });
+    syncLogs({ logId: log?.id });
 
     return "warning";
   }
 
   if (user.accreditation === 1) {
-    const status = findPositiveScript(user, socket as Socket);
+    const status = findPositiveScript(user);
 
     return status as Status;
   }
@@ -219,8 +219,10 @@ export function scanBadge(hash: string, socket: Socket | null): Status | null {
   return null;
 }
 
-function findPositiveScript(user: User, socket: Socket): Status | undefined {
-  if (!user || !socket) return;
+function findPositiveScript(user: User): Status | undefined {
+  if (!user) return;
+
+  const socket = useStore((state) => state.socket);
 
   const allPositiveScripts = db
     .select()
@@ -304,7 +306,7 @@ function findPositiveScript(user: User, socket: Socket): Status | undefined {
           effect: LogEffects.effect.device_positive_scan,
         });
 
-        syncLogs({ socket, logId: log?.id });
+        syncLogs({ logId: log?.id });
 
         status = "positive";
         break;
@@ -331,7 +333,7 @@ function findPositiveScript(user: User, socket: Socket): Status | undefined {
           effect: LogEffects.effect.device_semafor_in_scan,
         });
 
-        syncLogs({ socket, logId: log?.id });
+        syncLogs({ logId: log?.id });
 
         status = "positive";
         break;
@@ -361,7 +363,7 @@ function findPositiveScript(user: User, socket: Socket): Status | undefined {
               : LogEffects.effect.device_semafor_out_scan,
         });
 
-        syncLogs({ socket, logId: log?.id });
+        syncLogs({ logId: log?.id });
 
         status = "positive";
         break;
@@ -374,7 +376,7 @@ function findPositiveScript(user: User, socket: Socket): Status | undefined {
       effect: LogEffects.effect.device_forbidden_scan,
     });
 
-    syncLogs({ socket, logId: log?.id });
+    syncLogs({ logId: log?.id });
   }
 
   return status as Status;
