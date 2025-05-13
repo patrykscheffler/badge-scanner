@@ -1,12 +1,13 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Socket } from "socket.io-client";
 
 interface AppState {
   theme: null | "dark" | "light";
   connected: boolean;
   isReady: boolean;
-  socket: SocketIOClient.Socket | null;
+  socket: Socket | null;
   device?: {
     name: string | null;
     description?: string;

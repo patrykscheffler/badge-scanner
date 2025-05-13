@@ -7,7 +7,7 @@ import { RootTabScreenProps } from "../types";
 import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
-import { scanBadge } from "../database/db";
+import { getRecentLogs, scanBadge } from "../database/db";
 
 export default function ScannerScreen({
   navigation,
@@ -28,6 +28,30 @@ export default function ScannerScreen({
 
     (() => {
       const status = scanBadge(lastScan);
+
+      const logs = getRecentLogs();
+
+      if (socket) {
+        socket
+          .timeout(5000)
+          .emit(
+            "sync-logs",
+            device?.name,
+            logs,
+            (error: any, response: { status: "ok" | "error" }) => {
+              if (error) {
+                // TODO try again
+              } else {
+                if (response.status === "ok") {
+                  // TODO update logs
+                } else {
+                  // TODO try again
+                }
+              }
+            }
+          );
+      }
+
       if (status) navigation.navigate("Modal", { status });
     })();
 
