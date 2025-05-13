@@ -1,6 +1,7 @@
 import * as SQLite from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import { Socket } from "socket.io-client";
+import { eq, and, lt, gte, asc, or } from "drizzle-orm";
 
 import useStore from "../stores/useStore";
 import {
@@ -17,7 +18,7 @@ import {
   updateLog as updateLogQuery,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
-import { Log } from "./schema";
+import { Log, scripts, User, logs, users } from "./schema";
 import { Status } from "../types";
 import LogEffects from "../constants/LogEffects";
 
@@ -156,7 +157,7 @@ export const syncLogs = ({
 }: {
   socket: Socket;
   logId?: number;
-  attempt: number;
+  attempt?: number;
 }) => {
   if (attempt >= 5 || !socket) return;
 
@@ -194,6 +195,8 @@ export function scanBadge(hash: string, socket: Socket | null): Status | null {
       effect: LogEffects.effect.device_forbidden_scan,
     });
 
+    if (socket) syncLogs({ socket, logId: log?.id });
+
     return "forbidden";
   }
 
@@ -202,18 +205,177 @@ export function scanBadge(hash: string, socket: Socket | null): Status | null {
       effect: LogEffects.effect.device_warning_scan,
     });
 
+    if (socket) syncLogs({ socket, logId: log?.id });
+
     return "warning";
   }
 
   if (user.accreditation === 1) {
-    log = addLog({
-      effect: LogEffects.effect.device_positive_scan,
-    });
+    const status = findPositiveScript(user, socket as Socket);
 
-    return "positive";
+    return status as Status;
   }
 
-  if (socket) syncLogs({ socket, logId: log?.id, attempt: 0 });
-
   return null;
+}
+
+function findPositiveScript(user: User, socket: Socket): Status | undefined {
+  if (!user || !socket) return;
+
+  const allPositiveScripts = db
+    .select()
+    .from(scripts)
+    .where(
+      and(
+        or(
+          eq(scripts.type, "positive"),
+          eq(scripts.type, "semafor_in"),
+          eq(scripts.type, "semafor_in_out")
+        ),
+        lt(scripts.dateFrom, new Date()),
+        gte(scripts.dateTo, new Date())
+      )
+    )
+    .orderBy(asc(scripts.order))
+    .all();
+
+  // get positive scripts that meets conditions
+  const positiveScripts = allPositiveScripts.filter((script) => {
+    const scriptGroupIds = script.groupIds
+      ? (JSON.parse(script.groupIds as string) as number[])
+      : [];
+    const scriptPropertyIds = script.propertyIds
+      ? (JSON.parse(script.propertyIds as string) as number[])
+      : [];
+    const userPropertyIds = user.propertyIds
+      ? (JSON.parse(user.propertyIds as string) as number[])
+      : [];
+
+    const checkGroup =
+      !scriptGroupIds.length || scriptGroupIds.includes(user.groupId || 0);
+
+    const checkProperties =
+      !scriptPropertyIds.length ||
+      userPropertyIds.some((propertyId) =>
+        scriptPropertyIds.includes(propertyId)
+      );
+
+    return checkGroup && checkProperties;
+  });
+
+  let status = "forbidden";
+
+  if (positiveScripts?.length > 0) {
+    const connected = useStore((state) => state.connected);
+
+    const validateScan = ({
+      userId,
+      scriptId,
+      attempt = 0,
+    }: {
+      userId: number;
+      scriptId: number;
+      attempt?: number;
+    }) => {
+      if (attempt >= 5 || !socket) return false;
+
+      const device = useStore((state) => state.device);
+      const deviceName = device?.name;
+
+      socket
+        .timeout(5000)
+        .emit(
+          "validate_scan",
+          { hostname: deviceName, userId, scriptId },
+          (error: any, response: { status: "ok" | "error" }) => {
+            if (error) {
+              validateScan({ userId, scriptId, attempt: attempt + 1 });
+            } else {
+              if (response.status === "ok") return true;
+              else return false;
+            }
+          }
+        );
+    };
+
+    for (let positiveScript of positiveScripts) {
+      if (positiveScript.type === "positive") {
+        const log = addLog({
+          effect: LogEffects.effect.device_positive_scan,
+        });
+
+        syncLogs({ socket, logId: log?.id });
+
+        status = "positive";
+        break;
+      } else if (positiveScript.type === "semafor_in") {
+        if (!connected) {
+          addLog({
+            effect: LogEffects.effect.device_warning_scan,
+            effectDetails:
+              LogEffects.effectDetails.device_no_ethernet_scan_details,
+          });
+
+          status = "warning";
+          break;
+        }
+
+        const isScanValid = validateScan({
+          userId: user.userId,
+          scriptId: positiveScript.id,
+        });
+
+        if (!isScanValid) continue;
+
+        const log = addLog({
+          effect: LogEffects.effect.device_semafor_in_scan,
+        });
+
+        syncLogs({ socket, logId: log?.id });
+
+        status = "positive";
+        break;
+      } else if (positiveScript.type === "semafor_in_out") {
+        if (!connected) {
+          addLog({
+            effect: LogEffects.effect.device_warning_scan,
+            effectDetails:
+              LogEffects.effectDetails.device_no_ethernet_scan_details,
+          });
+
+          status = "warning";
+          break;
+        }
+
+        const isScanValid = validateScan({
+          userId: user.userId,
+          scriptId: positiveScript.id,
+        });
+
+        if (!isScanValid) continue;
+
+        const log = addLog({
+          effect:
+            positiveScript.semaforMode === "in"
+              ? LogEffects.effect.device_semafor_in_scan
+              : LogEffects.effect.device_semafor_out_scan,
+        });
+
+        syncLogs({ socket, logId: log?.id });
+
+        status = "positive";
+        break;
+      }
+    }
+  }
+
+  if (status === "forbidden") {
+    const log = addLog({
+      effect: LogEffects.effect.device_forbidden_scan,
+    });
+
+    syncLogs({ socket, logId: log?.id });
+  }
+
+  return status as Status;
 }

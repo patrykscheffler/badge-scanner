@@ -5,6 +5,8 @@ export const scriptTypes = [
   "forbidden",
   "positive",
   "warning",
+  "semafor_in",
+  "semafor_in_out",
 ] as const;
 export type ScriptType = (typeof scriptTypes)[number];
 
