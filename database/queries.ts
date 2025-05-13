@@ -124,6 +124,15 @@ export function addLog(logData: Partial<Log>) {
     .get();
 }
 
+export function updateLog(logId: number, logData: Partial<Log>) {
+  return db
+    .update(logs)
+    .set(logData)
+    .where(eq(logs.id, logId))
+    .returning()
+    .get();
+}
+
 export function getRecentLogs(limit?: number) {
   if (limit)
     return db

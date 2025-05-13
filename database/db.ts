@@ -1,5 +1,6 @@
 import * as SQLite from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
+import { Socket } from "socket.io-client";
 
 import useStore from "../stores/useStore";
 import {
@@ -13,10 +14,12 @@ import {
   clearLogs as clearLogsQuery,
   getUserLogs as getUserLogsQuery,
   clearUserLogs as clearUserLogsQuery,
+  updateLog as updateLogQuery,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 import { Log } from "./schema";
 import { Status } from "../types";
+import LogEffects from "../constants/LogEffects";
 
 export const sqlite = SQLite.openDatabaseSync("db");
 export const db = drizzle(sqlite);
@@ -114,6 +117,14 @@ export function addLog(logData: Partial<Log>) {
   }
 }
 
+export function updateLog(logId: number, logData: Partial<Log>) {
+  try {
+    return updateLogQuery(logId, logData);
+  } catch (error) {
+    console.error("Error updating log in database:", error);
+  }
+}
+
 export function clearLogs() {
   try {
     clearLogsQuery();
@@ -138,12 +149,71 @@ export function clearUserLogs(userId: number) {
   }
 }
 
-export function scanBadge(hash: string): Status | null {
-  const user = getUser(hash);
-  if (!user) return "forbidden";
-  if (user.accreditation === 4) return "warning";
+export const syncLogs = ({
+  socket,
+  logId,
+  attempt = 0,
+}: {
+  socket: Socket;
+  logId?: number;
+  attempt: number;
+}) => {
+  if (attempt >= 5 || !socket) return;
 
-  if (user.accreditation === 1) return "positive";
+  const device = useStore((state) => state.device);
+  const deviceName = device?.name;
+
+  const logs = getRecentLogs();
+
+  socket
+    .timeout(5000)
+    .emit(
+      "sync-logs",
+      deviceName,
+      logs,
+      (error: any, response: { status: "ok" | "error" }) => {
+        if (error) {
+          syncLogs({ socket, logId, attempt: attempt + 1 });
+        } else {
+          if (response.status === "ok" && logId) {
+            updateLog(logId, { synced: true });
+          } else {
+            syncLogs({ socket, logId, attempt: attempt + 1 });
+          }
+        }
+      }
+    );
+};
+
+export function scanBadge(hash: string, socket: Socket | null): Status | null {
+  const user = getUser(hash);
+  let log: Log | undefined;
+
+  if (!user) {
+    log = addLog({
+      effect: LogEffects.effect.device_forbidden_scan,
+    });
+
+    return "forbidden";
+  }
+
+  if (user.accreditation === 4) {
+    log = addLog({
+      effect: LogEffects.effect.device_warning_scan,
+    });
+
+    return "warning";
+  }
+
+  if (user.accreditation === 1) {
+    log = addLog({
+      effect: LogEffects.effect.device_positive_scan,
+    });
+
+    return "positive";
+  }
+
+  if (socket) syncLogs({ socket, logId: log?.id, attempt: 0 });
 
   return null;
 }

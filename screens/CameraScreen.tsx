@@ -26,6 +26,7 @@ export default function CameraScreen({
   const connected = useStore((state) => state.connected);
   const isReady = useStore((state) => state.isReady);
   const device = useStore((state) => state.device);
+  const socket = useStore((state) => state.socket);
 
   const scanning = isFocused && isReady;
 
@@ -35,7 +36,8 @@ export default function CameraScreen({
     (() => {
       playSound();
 
-      const status = scanBadge(lastScan);
+      const status = scanBadge(lastScan, socket);
+
       if (status) navigation.navigate("Modal", { status });
     })();
 

@@ -1,11 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import io from "socket.io-client";
+import { Socket } from "socket.io-client";
 
 import { clearUsers, updateUsers, updateScripts } from "../database/db";
 import useStore from "../stores/useStore";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 
-export const initSocket = (): SocketIOClient.Socket =>
+export const initSocket = (): Socket =>
   io(process.env.EXPO_PUBLIC_API_URL, {
     path: "/hub/socket.io",
     secure: true,
@@ -18,10 +19,7 @@ export const initSocket = (): SocketIOClient.Socket =>
     },
   });
 
-export const initListeners = (
-  socket: SocketIOClient.Socket,
-  deviceName: string | null
-) => {
+export const initListeners = (socket: Socket, deviceName: string | null) => {
   socket.on("connect", async () => {
     useStore.setState({ connected: true, socket });
 

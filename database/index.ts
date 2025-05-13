@@ -16,4 +16,5 @@ export {
   clearLogs,
   getUserLogs,
   clearUserLogs,
+  updateLog,
 } from "./queries";
