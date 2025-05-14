@@ -21,6 +21,13 @@ const StatusBar: React.FC = () => {
     return () => unsubscribe();
   }, []);
 
+  const getStatusMessage = () => {
+    if (!isSocketConnection) return "No server connection";
+    if (!isInternetReachable) return "No internet connection";
+
+    return device?.description || "";
+  };
+
   return (
     <View style={tw`absolute bottom-0 w-full`}>
       {event && (
@@ -61,12 +68,7 @@ const StatusBar: React.FC = () => {
           ellipsizeMode="tail"
           numberOfLines={1}
         >
-          {!isSocketConnection
-            ? "No server connection"
-            : !isInternetReachable
-            ? "No internet connection"
-            : ""}
-          {isSocketConnection && device?.description}
+          {getStatusMessage()}
         </Text>
 
         <Text style={tw`text-white font-bold`}>{device?.name}</Text>

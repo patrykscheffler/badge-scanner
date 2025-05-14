@@ -16,7 +16,6 @@ import {
   clearUserLogs as clearUserLogsQuery,
   updateLog as updateLogQuery,
   getUnsyncedLogs,
-  getAllScripts,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 import { Log, scripts, User } from "./schema";
@@ -165,12 +164,12 @@ export const syncLogs = ({
   const device = useStore.getState().device;
   const deviceName = device?.name;
 
-  const logs = getRecentLogs();
+  const logs = getUnsyncedLogs();
 
   socket
     .timeout(5000)
     .emit(
-      "sync-logs",
+      "sync_logs",
       deviceName,
       logs,
       (error: any, response: { status: "ok" | "error" }) => {
@@ -238,7 +237,7 @@ export function syncUnsyncedLogs(attempt = 0) {
   socket
     .timeout(5000)
     .emit(
-      "sync-logs",
+      "sync_logs",
       deviceName,
       unsyncedLogs,
       (error: any, response: { status: "ok" | "error" }) => {

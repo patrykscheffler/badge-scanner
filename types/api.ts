@@ -1,5 +1,6 @@
 export type UserFromApi = {
   hash: string;
+  user_id: number;
   custom_user_id: number;
   events_groups_id: number;
   user_properties_ids: string;

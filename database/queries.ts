@@ -10,7 +10,7 @@ export function updateUsers(data: UserFromApi[]): { count: number } | false {
 
   const usersToInsert = data.map((user) => ({
     hash: user.hash,
-    userId: user.custom_user_id,
+    userId: user.user_id,
     groupId: user.events_groups_id,
     propertyIds: user.user_properties_ids?.split(",").map(Number),
     accreditation: user.accreditation,
@@ -58,7 +58,7 @@ export function updateUser(user: UserFromApi) {
         accreditation: user.accreditation,
         groupId: user.events_groups_id,
         propertyIds: user.user_properties_ids?.split(",").map(Number),
-        userId: user.custom_user_id,
+        userId: user.user_id,
       },
     })
     .returning()
@@ -146,7 +146,7 @@ export function getRecentLogs(limit?: number) {
 }
 
 export function clearLogs() {
-  db.delete(logs);
+  db.delete(logs).run();
   return true;
 }
 

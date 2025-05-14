@@ -1,6 +1,6 @@
 import tw from "twrnc";
 import React from "react";
-import { View, Text, TextInput, Button } from "react-native";
+import { View, Text, TextInput } from "react-native";
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 
 import { RootTabScreenProps } from "../types";
