@@ -15,8 +15,19 @@ import useStore from "./stores/useStore";
 import { initListeners, initSocket } from "./socket/socket";
 import { db } from "./database";
 import useInterval from "./hooks/useInterval";
+import * as Sentry from "@sentry/react-native";
 
-export default function App() {
+Sentry.init({
+  dsn: "https://37aa3813bd7dfcade9d71f827ec77a01@sentry.uniqsoft.pl/45",
+
+  // Adds more context data to events (IP address, cookies, user, etc.)
+  // For more information, visit: https://docs.sentry.io/platforms/react-native/data-management/data-collected/
+  sendDefaultPii: true,
+
+  tracesSampleRate: 0.2,
+});
+
+export default Sentry.wrap(function App() {
   const { success, error } = useMigrations(db, migrations);
 
   const setDeviceName = useStore((state) => state.setDeviceName);
@@ -80,4 +91,4 @@ export default function App() {
       </SafeAreaProvider>
     );
   }
-}
+});
