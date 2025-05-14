@@ -203,6 +203,7 @@ export function scanBadge(hash: string): Status | null {
   if (user.accreditation === 4) {
     log = addLog({
       effect: LogEffects.effect.device_warning_scan,
+      userId: user.userId,
     });
 
     syncLogs({ logId: log?.id });
@@ -304,6 +305,8 @@ function findPositiveScript(user: User): Status | undefined {
       if (positiveScript.type === "positive") {
         const log = addLog({
           effect: LogEffects.effect.device_positive_scan,
+          userId: user.userId,
+          scriptId: positiveScript.id,
         });
 
         syncLogs({ logId: log?.id });
@@ -316,6 +319,8 @@ function findPositiveScript(user: User): Status | undefined {
             effect: LogEffects.effect.device_warning_scan,
             effectDetails:
               LogEffects.effectDetails.device_no_ethernet_scan_details,
+            userId: user.userId,
+            scriptId: positiveScript.id,
           });
 
           status = "warning";
@@ -331,6 +336,8 @@ function findPositiveScript(user: User): Status | undefined {
 
         const log = addLog({
           effect: LogEffects.effect.device_semafor_in_scan,
+          userId: user.userId,
+          scriptId: positiveScript.id,
         });
 
         syncLogs({ logId: log?.id });
@@ -343,6 +350,8 @@ function findPositiveScript(user: User): Status | undefined {
             effect: LogEffects.effect.device_warning_scan,
             effectDetails:
               LogEffects.effectDetails.device_no_ethernet_scan_details,
+            userId: user.userId,
+            scriptId: positiveScript.id,
           });
 
           status = "warning";
@@ -361,6 +370,8 @@ function findPositiveScript(user: User): Status | undefined {
             positiveScript.semaforMode === "in"
               ? LogEffects.effect.device_semafor_in_scan
               : LogEffects.effect.device_semafor_out_scan,
+          userId: user.userId,
+          scriptId: positiveScript.id,
         });
 
         syncLogs({ logId: log?.id });
@@ -374,6 +385,7 @@ function findPositiveScript(user: User): Status | undefined {
   if (status === "forbidden") {
     const log = addLog({
       effect: LogEffects.effect.device_forbidden_scan,
+      userId: user.userId,
     });
 
     syncLogs({ logId: log?.id });
