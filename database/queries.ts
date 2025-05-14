@@ -1,7 +1,7 @@
 import { eq, desc, sql } from "drizzle-orm";
 
 import { db } from "./db";
-import { users, scripts, logs, ScriptType, Log } from "./schema";
+import { users, scripts, logs, ScriptType, Log, scriptTypes } from "./schema";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 
 //Users
@@ -85,7 +85,7 @@ export function updateScripts(
 
   const scriptsToInsert = data.map((script) => ({
     id: script.id,
-    type: script.type as ScriptType,
+    type: scriptTypes[script.type],
     order: script.order,
     dateTo: script.to ? new Date(script.to) : null,
     dateFrom: script.from ? new Date(script.from) : null,

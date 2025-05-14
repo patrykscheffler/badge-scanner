@@ -8,7 +8,7 @@ export type UserFromApi = {
 
 export type ScriptFromApi = {
   id: number;
-  type: string;
+  type: number;
   order: number;
   from: string;
   to: string;

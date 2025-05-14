@@ -16,6 +16,7 @@ import {
   clearUserLogs as clearUserLogsQuery,
   updateLog as updateLogQuery,
   getUnsyncedLogs,
+  getAllScripts,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 import { Log, scripts, User } from "./schema";
