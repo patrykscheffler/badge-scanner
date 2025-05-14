@@ -157,11 +157,11 @@ export const syncLogs = ({
   logId?: number;
   attempt?: number;
 }) => {
-  const socket = useStore((state) => state.socket);
+  const socket = useStore.getState().socket;
 
   if (attempt >= 5 || !socket) return;
 
-  const device = useStore((state) => state.device);
+  const device = useStore.getState().device;
   const deviceName = device?.name;
 
   const logs = getRecentLogs();
@@ -222,12 +222,12 @@ export function scanBadge(hash: string): Status | null {
 }
 
 export function syncUnsyncedLogs(attempt = 0) {
-  const socket = useStore((state) => state.socket);
-  const connected = useStore((state) => state.connected);
+  const socket = useStore.getState().socket;
+  const connected = useStore.getState().connected;
 
   if (!connected || !socket || attempt >= 5) return;
 
-  const device = useStore((state) => state.device);
+  const device = useStore.getState().device;
   const deviceName = device?.name;
 
   const unsyncedLogs = getUnsyncedLogs();
@@ -259,7 +259,7 @@ export function syncUnsyncedLogs(attempt = 0) {
 function findPositiveScript(user: User): Status | undefined {
   if (!user) return;
 
-  const socket = useStore((state) => state.socket);
+  const socket = useStore.getState().socket;
 
   const allPositiveScripts = db
     .select()
@@ -299,7 +299,7 @@ function findPositiveScript(user: User): Status | undefined {
   let status = "forbidden";
 
   if (positiveScripts?.length > 0) {
-    const connected = useStore((state) => state.connected);
+    const connected = useStore.getState().connected;
 
     const validateScan = ({
       userId,
@@ -312,7 +312,7 @@ function findPositiveScript(user: User): Status | undefined {
     }) => {
       if (attempt >= 5 || !socket) return false;
 
-      const device = useStore((state) => state.device);
+      const device = useStore.getState().device;
       const deviceName = device?.name;
 
       socket
