@@ -56,7 +56,15 @@
       ],
       "expo-font",
       "expo-asset",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.uniqsoft.pl/",
+          "project": "badge-scanner",
+          "organization": "uniqsoft"
+        }
+      ]
     ],
     "extra": {
       "eas": {
