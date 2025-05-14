@@ -244,15 +244,9 @@ function findPositiveScript(user: User): Status | undefined {
 
   // get positive scripts that meets conditions
   const positiveScripts = allPositiveScripts.filter((script) => {
-    const scriptGroupIds = script.groupIds
-      ? (JSON.parse(script.groupIds as string) as number[])
-      : [];
-    const scriptPropertyIds = script.propertyIds
-      ? (JSON.parse(script.propertyIds as string) as number[])
-      : [];
-    const userPropertyIds = user.propertyIds
-      ? (JSON.parse(user.propertyIds as string) as number[])
-      : [];
+    const scriptGroupIds = (script.groupIds || []) as number[];
+    const scriptPropertyIds = (script.propertyIds || []) as number[];
+    const userPropertyIds = (user.propertyIds || []) as number[];
 
     const checkGroup =
       !scriptGroupIds.length || scriptGroupIds.includes(user.groupId || 0);
