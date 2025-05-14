@@ -124,6 +124,15 @@ export function addLog(logData: Partial<Log>) {
     .get();
 }
 
+export function updateLog(logId: number, logData: Partial<Log>) {
+  return db
+    .update(logs)
+    .set(logData)
+    .where(eq(logs.id, logId))
+    .returning()
+    .get();
+}
+
 export function getRecentLogs(limit?: number) {
   if (limit)
     return db
@@ -146,6 +155,15 @@ export function getUserLogs(userId: number) {
     .select()
     .from(logs)
     .where(eq(logs.userId, userId))
+    .orderBy(desc(logs.createdAt))
+    .all();
+}
+
+export function getUnsyncedLogs() {
+  return db
+    .select()
+    .from(logs)
+    .where(eq(logs.synced, false))
     .orderBy(desc(logs.createdAt))
     .all();
 }

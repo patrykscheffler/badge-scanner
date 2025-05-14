@@ -36,6 +36,7 @@ export default function CameraScreen({
       playSound();
 
       const status = scanBadge(lastScan);
+
       if (status) navigation.navigate("Modal", { status });
     })();
 

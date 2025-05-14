@@ -6,6 +6,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import tw, { useAppColorScheme, useDeviceContext } from "twrnc";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { View, Text } from "react-native";
+import NetInfo from "@react-native-community/netinfo";
+import * as Sentry from "@sentry/react-native";
 
 import useCachedResources from "./hooks/useCachedResources";
 import useColorScheme from "./hooks/useColorScheme";
@@ -15,7 +17,7 @@ import useStore from "./stores/useStore";
 import { initListeners, initSocket } from "./socket/socket";
 import { db } from "./database";
 import useInterval from "./hooks/useInterval";
-import * as Sentry from "@sentry/react-native";
+import { syncUnsyncedLogs } from "./database/db";
 
 Sentry.init({
   dsn: "https://37aa3813bd7dfcade9d71f827ec77a01@sentry.uniqsoft.pl/45",
@@ -33,6 +35,7 @@ export default Sentry.wrap(function App() {
   const setDeviceName = useStore((state) => state.setDeviceName);
   const device = useStore((state) => state.device);
   const socket = useStore((state) => state.socket);
+  const connected = useStore((state) => state.connected);
 
   const isLoadingComplete = useCachedResources();
   const colorScheme = useColorScheme();
@@ -64,6 +67,18 @@ export default Sentry.wrap(function App() {
 
     setColorScheme(colorScheme);
   }, []);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      if (state.isConnected && connected) {
+        syncUnsyncedLogs();
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [connected]);
 
   if (error) {
     return (

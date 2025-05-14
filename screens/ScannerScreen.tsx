@@ -28,6 +28,7 @@ export default function ScannerScreen({
 
     (() => {
       const status = scanBadge(lastScan);
+
       if (status) navigation.navigate("Modal", { status });
     })();
 
