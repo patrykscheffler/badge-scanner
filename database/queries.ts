@@ -159,6 +159,15 @@ export function getUserLogs(userId: number) {
     .all();
 }
 
+export function getUnsyncedLogs() {
+  return db
+    .select()
+    .from(logs)
+    .where(eq(logs.synced, false))
+    .orderBy(desc(logs.createdAt))
+    .all();
+}
+
 export function clearUserLogs(userId: number) {
   db.delete(logs).where(eq(logs.userId, userId));
   return true;

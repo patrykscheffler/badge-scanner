@@ -15,6 +15,7 @@ import {
   getUserLogs as getUserLogsQuery,
   clearUserLogs as clearUserLogsQuery,
   updateLog as updateLogQuery,
+  getUnsyncedLogs,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 import { Log, scripts, User } from "./schema";
@@ -218,6 +219,41 @@ export function scanBadge(hash: string): Status | null {
   }
 
   return null;
+}
+
+export function syncUnsyncedLogs(attempt = 0) {
+  const socket = useStore((state) => state.socket);
+  const connected = useStore((state) => state.connected);
+
+  if (!connected || !socket || attempt >= 5) return;
+
+  const device = useStore((state) => state.device);
+  const deviceName = device?.name;
+
+  const unsyncedLogs = getUnsyncedLogs();
+
+  if (!unsyncedLogs.length) return;
+
+  socket
+    .timeout(5000)
+    .emit(
+      "sync-logs",
+      deviceName,
+      unsyncedLogs,
+      (error: any, response: { status: "ok" | "error" }) => {
+        if (error) {
+          syncUnsyncedLogs(attempt + 1);
+        } else {
+          if (response.status === "ok") {
+            unsyncedLogs.forEach((log) => {
+              updateLog(log.id, { synced: true });
+            });
+          } else {
+            syncUnsyncedLogs(attempt + 1);
+          }
+        }
+      }
+    );
 }
 
 function findPositiveScript(user: User): Status | undefined {

@@ -2,7 +2,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import io from "socket.io-client";
 import { Socket } from "socket.io-client";
 
-import { clearUsers, updateUsers, updateScripts } from "../database/db";
+import {
+  clearUsers,
+  updateUsers,
+  updateScripts,
+  syncUnsyncedLogs,
+} from "../database/db";
 import useStore from "../stores/useStore";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 
@@ -24,6 +29,8 @@ export const initListeners = (socket: Socket, deviceName: string | null) => {
     useStore.setState({ connected: true, socket });
 
     socket.emit("introduce", "scanner", deviceName);
+
+    syncUnsyncedLogs();
   });
 
   socket.on("error", (err: Error) => {
