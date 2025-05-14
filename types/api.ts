@@ -12,7 +12,7 @@ export type ScriptFromApi = {
   order: number;
   from: string;
   to: string;
-  groups_ids: string | null;
-  properties_ids: string | null;
+  script_groups_ids: string | null;
+  script_properties_ids: string | null;
   semafor_mode: string | null;
 };

@@ -1,5 +1,4 @@
 import * as React from "react";
-import * as Battery from "expo-battery";
 import { View, Text } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import NetInfo from "@react-native-community/netinfo";
@@ -10,37 +9,8 @@ import useStore from "../stores/useStore";
 const StatusBar: React.FC = () => {
   const event = useStore((state) => state.event);
   const device = useStore((state) => state.device);
-  const socket = useStore((state) => state.socket);
   const isSocketConnection = useStore((state) => state.connected);
-  const [batteryLevel, setBatteryLevel] = React.useState<number | null>(null);
   const [isInternetReachable, setIsInternetReacable] = React.useState(false);
-
-  // Battery listener
-  React.useEffect(() => {
-    if (!socket) return;
-
-    (async () => {
-      const batteryLevel = await Battery.getBatteryLevelAsync();
-      socket?.emit(
-        "battery_level",
-        device?.name,
-        batteryLevel * 100,
-        "scanner"
-      );
-      setBatteryLevel(batteryLevel);
-    })();
-
-    const subscription = Battery.addBatteryLevelListener(({ batteryLevel }) => {
-      socket?.emit(
-        "battery_level",
-        device?.name,
-        batteryLevel * 100,
-        "scanner"
-      );
-      setBatteryLevel(batteryLevel);
-    });
-    return () => subscription.remove();
-  }, [socket]);
 
   // Network listener
   React.useEffect(() => {
@@ -89,6 +59,7 @@ const StatusBar: React.FC = () => {
         <Text
           style={tw`w-3/5 text-center text-white font-bold`}
           ellipsizeMode="tail"
+          numberOfLines={1}
         >
           {!isSocketConnection
             ? "No server connection"
@@ -97,6 +68,7 @@ const StatusBar: React.FC = () => {
             : ""}
           {isSocketConnection && device?.description}
         </Text>
+
         <Text style={tw`text-white font-bold`}>{device?.name}</Text>
       </View>
     </View>

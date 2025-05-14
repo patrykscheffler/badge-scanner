@@ -17,8 +17,8 @@ export const scripts = sqliteTable("scripts", {
   order: integer("order").default(0),
   dateTo: integer("date_to", { mode: "timestamp" }),
   dateFrom: integer("date_from", { mode: "timestamp" }),
-  groupIds: text("group_ids", { mode: "json" }),
-  propertyIds: text("property_ids", { mode: "json" }),
+  groupIds: text("group_ids", { mode: "json" }).$type<number[]>(),
+  propertyIds: text("property_ids", { mode: "json" }).$type<number[]>(),
   semaforMode: text("semafor_mode", { enum: semaforModes }),
 });
 
@@ -26,7 +26,7 @@ export const users = sqliteTable("users", {
   userId: integer("user_id").primaryKey().notNull(),
   hash: text("hash"),
   groupId: integer("group_id"),
-  propertyIds: text("property_ids", { mode: "json" }),
+  propertyIds: text("property_ids", { mode: "json" }).$type<number[]>(),
   accreditation: integer("accreditation"),
 });
 

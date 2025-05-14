@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import * as Battery from "expo-battery";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -13,10 +14,14 @@ import Navigation from "./navigation";
 import useStore from "./stores/useStore";
 import { initListeners, initSocket } from "./socket/socket";
 import { db } from "./database";
+import useInterval from "./hooks/useInterval";
 
 export default function App() {
   const { success, error } = useMigrations(db, migrations);
+
   const setDeviceName = useStore((state) => state.setDeviceName);
+  const device = useStore((state) => state.device);
+  const socket = useStore((state) => state.socket);
 
   const isLoadingComplete = useCachedResources();
   const colorScheme = useColorScheme();
@@ -26,6 +31,16 @@ export default function App() {
   });
   const [_appColorScheme, _toggleColorScheme, setColorScheme] =
     useAppColorScheme(tw);
+
+  useInterval(async () => {
+    if (!socket || !device) return;
+    const batteryLevel = await Battery.getBatteryLevelAsync();
+
+    socket.emit("data", {
+      hostname: device.name,
+      last_battery: batteryLevel * 100,
+    });
+  }, 10_000);
 
   useEffect(() => {
     (async () => {

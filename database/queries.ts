@@ -89,8 +89,8 @@ export function updateScripts(
     order: script.order,
     dateTo: script.to ? new Date(script.to) : null,
     dateFrom: script.from ? new Date(script.from) : null,
-    groupIds: script.groups_ids?.split(",").map(Number),
-    propertyIds: script.properties_ids?.split(",").map(Number),
+    groupIds: script.script_groups_ids?.split(",").map(Number),
+    propertyIds: script.script_properties_ids?.split(",").map(Number),
   }));
 
   db.transaction((tx) => {
