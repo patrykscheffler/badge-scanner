@@ -59,7 +59,7 @@ export const initListeners = (socket: Socket, deviceName: string | null) => {
   });
 
   socket.on("invalidate_scripts", (data: ScriptFromApi[]) => {
-    // console.info("invalidating scripts", data?.length);
+    console.info("invalidating scripts", data?.length);
 
     updateScripts(data);
 
@@ -67,7 +67,7 @@ export const initListeners = (socket: Socket, deviceName: string | null) => {
   });
 
   socket.on("invalidate_users", (data: UserFromApi[]) => {
-    // console.info("invalidating users", data?.length);
+    console.info("invalidating users", data?.length);
 
     updateUsers(data);
 
@@ -75,7 +75,7 @@ export const initListeners = (socket: Socket, deviceName: string | null) => {
   });
 
   socket.on("script_file", async (file: any, callback: any) => {
-    // console.info("receiving script file", file?.name);
+    console.info("receiving script file", file?.name);
 
     callback?.({ status: "ok" });
   });

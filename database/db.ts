@@ -26,8 +26,6 @@ export const sqlite = SQLite.openDatabaseSync("db");
 export const db = drizzle(sqlite);
 
 export function updateUsers(data: UserFromApi[]) {
-  if (!data || !data.length) return;
-
   try {
     const result = updateUsersQuery(data);
 
@@ -69,8 +67,6 @@ export function clearUsers() {
 }
 
 export function updateScripts(data: ScriptFromApi[]) {
-  if (!data || !data.length) return;
-
   try {
     const result = updateScriptsQuery(data);
 

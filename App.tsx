@@ -15,7 +15,7 @@ import migrations from "./drizzle/migrations";
 import Navigation from "./navigation";
 import useStore from "./stores/useStore";
 import { initListeners, initSocket } from "./socket/socket";
-import { db } from "./database";
+import { db, getAllScripts } from "./database";
 import useInterval from "./hooks/useInterval";
 import { syncUnsyncedLogs } from "./database/db";
 

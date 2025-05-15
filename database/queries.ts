@@ -5,9 +5,9 @@ import { users, scripts, logs, ScriptType, Log, scriptTypes } from "./schema";
 import { ScriptFromApi, UserFromApi } from "../types/api";
 
 //Users
-export function updateUsers(data: UserFromApi[]): { count: number } | false {
-  if (!data || !data.length) return false;
-
+export function updateUsers(
+  data: UserFromApi[] = []
+): { count: number } | false {
   const usersToInsert = data.map((user) => ({
     hash: user.hash,
     userId: user.user_id,
@@ -79,10 +79,8 @@ export function getScriptsByType(type: ScriptType) {
 }
 
 export function updateScripts(
-  data: ScriptFromApi[]
+  data: ScriptFromApi[] = []
 ): { count: number } | false {
-  if (!data || !data.length) return false;
-
   const scriptsToInsert = data.map((script) => ({
     id: script.id,
     type: scriptTypes[script.type],
