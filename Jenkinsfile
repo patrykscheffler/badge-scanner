@@ -18,7 +18,7 @@ pipeline {
       }
     }
 
-    stage ('Publish') {
+    stage ('Development') {
       when {
         branch 'master'
       }
@@ -26,6 +26,17 @@ pipeline {
         sh "cp \$ENV_FILE .env"
         sh "expo login --non-interactive -u identi-scanner"
         sh "source .env && eas update --branch preview --environment development --auto --non-interactive"
+      }
+    }
+
+    stage ('Production') {
+      when {
+        branch 'production'
+      }
+      steps {
+        sh "cp \$ENV_FILE .env"
+        sh "expo login --non-interactive -u identi-scanner"
+        sh "source .env && eas update --branch production --environment production --auto --non-interactive"
       }
     }
 
