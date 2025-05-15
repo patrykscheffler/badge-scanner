@@ -10,11 +10,13 @@ import {
   updateScripts as updateScriptsQuery,
   clearScripts as clearScriptsQuery,
   getRecentLogs as getRecentLogsQuery,
+  getLogById as getLogByIdQuery,
   addLog as addLogQuery,
   clearLogs as clearLogsQuery,
   getUserLogs as getUserLogsQuery,
   clearUserLogs as clearUserLogsQuery,
   updateLog as updateLogQuery,
+  updateLogs as updateLogsQuery,
   getUnsyncedLogs,
 } from "./queries";
 import { ScriptFromApi, UserFromApi } from "../types/api";
@@ -106,9 +108,18 @@ export function getRecentLogs(limit?: number) {
   }
 }
 
-export function addLog(logData: Partial<Log>) {
+export function getLogById(id: number) {
   try {
-    return addLogQuery(logData);
+    return getLogByIdQuery(id);
+  } catch (error) {
+    console.error("Error getting log from database:", error);
+  }
+}
+
+export function addLog(logData: Partial<Log>, sync = true) {
+  try {
+    const log = addLogQuery(logData);
+    if (sync) syncLog({ logId: log.id });
   } catch (error) {
     console.error("Error adding log to database:", error);
   }
@@ -119,6 +130,14 @@ export function updateLog(logId: number, logData: Partial<Log>) {
     return updateLogQuery(logId, logData);
   } catch (error) {
     console.error("Error updating log in database:", error);
+  }
+}
+
+export function updateLogs(logIds: number[], logData: Partial<Log>) {
+  try {
+    return updateLogsQuery(logIds, logData);
+  } catch (error) {
+    console.error("Error updating logs in database:", error);
   }
 }
 
@@ -146,11 +165,11 @@ export function clearUserLogs(userId: number) {
   }
 }
 
-export async function syncLogs({
+export async function syncLog({
   logId,
   attempt = 0,
 }: {
-  logId?: number;
+  logId: number;
   attempt?: number;
 }) {
   const socket = useStore.getState().socket;
@@ -160,21 +179,22 @@ export async function syncLogs({
   const device = useStore.getState().device;
   const deviceName = device?.name;
 
-  const logs = getUnsyncedLogs();
+  const log = getLogById(logId);
+  if (!log) return;
 
   try {
     const response = await socket
       .timeout(5000)
-      .emitWithAck("sync_logs", deviceName, logs);
+      .emitWithAck("sync_logs", deviceName, [log]);
 
     if (response.status === "ok" && logId) {
       updateLog(logId, { synced: true });
     } else {
-      return syncLogs({ logId, attempt: attempt + 1 });
+      return syncLog({ logId, attempt: attempt + 1 });
     }
   } catch (e) {
     // the server did not acknowledge the event in the given delay
-    return syncLogs({ logId, attempt: attempt + 1 });
+    return syncLog({ logId, attempt: attempt + 1 });
   }
 }
 
@@ -184,22 +204,16 @@ export async function scanBadge(hash: string): Promise<Status | null> {
   let log: Log | undefined;
 
   if (!user) {
-    log = addLog({
-      effect: LogEffects.effect.device_forbidden_scan,
-    });
-
-    syncLogs({ logId: log?.id });
+    addLog({ effect: LogEffects.effect.device_forbidden_scan });
 
     return "forbidden";
   }
 
   if (user.accreditation === 4) {
-    log = addLog({
+    addLog({
       effect: LogEffects.effect.device_warning_scan,
       userId: user.userId,
     });
-
-    syncLogs({ logId: log?.id });
 
     return "warning";
   }
@@ -213,7 +227,7 @@ export async function scanBadge(hash: string): Promise<Status | null> {
   return null;
 }
 
-export function syncUnsyncedLogs(attempt = 0) {
+export async function syncUnsyncedLogs(attempt = 0) {
   const socket = useStore.getState().socket;
   const connected = useStore.getState().connected;
 
@@ -223,29 +237,24 @@ export function syncUnsyncedLogs(attempt = 0) {
   const deviceName = device?.name;
 
   const unsyncedLogs = getUnsyncedLogs();
-
   if (!unsyncedLogs.length) return;
 
-  socket
-    .timeout(5000)
-    .emit(
-      "sync_logs",
-      deviceName,
-      unsyncedLogs,
-      (error: any, response: { status: "ok" | "error" }) => {
-        if (error) {
-          syncUnsyncedLogs(attempt + 1);
-        } else {
-          if (response.status === "ok") {
-            unsyncedLogs.forEach((log) => {
-              updateLog(log.id, { synced: true });
-            });
-          } else {
-            syncUnsyncedLogs(attempt + 1);
-          }
-        }
-      }
-    );
+  try {
+    const response = await socket
+      .timeout(5000)
+      .emitWithAck("sync_logs", deviceName, unsyncedLogs);
+
+    if (response.status === "ok") {
+      updateLogs(
+        unsyncedLogs.map((log) => log.id),
+        { synced: true }
+      );
+    } else {
+      return syncUnsyncedLogs(attempt + 1);
+    }
+  } catch (e) {
+    return syncUnsyncedLogs(attempt + 1);
+  }
 }
 
 async function validateScan({
@@ -280,8 +289,6 @@ async function validateScan({
 
 async function findPositiveScript(user: User) {
   if (!user) return;
-
-  const socket = useStore.getState().socket;
 
   const allPositiveScripts = db
     .select()
@@ -318,34 +325,35 @@ async function findPositiveScript(user: User) {
     return checkGroup && checkProperties;
   });
 
-  let status = "forbidden";
+  let status: Status = "forbidden";
 
   if (positiveScripts?.length > 0) {
     const connected = useStore.getState().connected;
 
     for (let positiveScript of positiveScripts) {
       if (positiveScript.type === "positive") {
-        const log = addLog({
+        addLog({
           effect: LogEffects.effect.device_positive_scan,
           userId: user.userId,
           scriptId: positiveScript.id,
         });
 
-        syncLogs({ logId: log?.id });
-
         status = "positive";
         break;
       } else if (positiveScript.type === "semafor_in") {
         if (!connected) {
-          addLog({
-            effect: LogEffects.effect.device_warning_scan,
-            effectDetails:
-              LogEffects.effectDetails.device_no_ethernet_scan_details,
-            userId: user.userId,
-            scriptId: positiveScript.id,
-          });
+          addLog(
+            {
+              effect: LogEffects.effect.device_forbidden_scan,
+              effectDetails:
+                LogEffects.effectDetails.device_no_ethernet_scan_details,
+              userId: user.userId,
+              scriptId: positiveScript.id,
+            },
+            false
+          );
 
-          status = "warning";
+          status = "forbidden";
           break;
         }
 
@@ -356,27 +364,28 @@ async function findPositiveScript(user: User) {
 
         if (!isScanValid) continue;
 
-        const log = addLog({
+        addLog({
           effect: LogEffects.effect.device_semafor_in_scan,
           userId: user.userId,
           scriptId: positiveScript.id,
         });
 
-        syncLogs({ logId: log?.id });
-
         status = "positive";
         break;
       } else if (positiveScript.type === "semafor_in_out") {
         if (!connected) {
-          addLog({
-            effect: LogEffects.effect.device_warning_scan,
-            effectDetails:
-              LogEffects.effectDetails.device_no_ethernet_scan_details,
-            userId: user.userId,
-            scriptId: positiveScript.id,
-          });
+          addLog(
+            {
+              effect: LogEffects.effect.device_forbidden_scan,
+              effectDetails:
+                LogEffects.effectDetails.device_no_ethernet_scan_details,
+              userId: user.userId,
+              scriptId: positiveScript.id,
+            },
+            false
+          );
 
-          status = "warning";
+          status = "forbidden";
           break;
         }
 
@@ -387,7 +396,7 @@ async function findPositiveScript(user: User) {
 
         if (!isScanValid) continue;
 
-        const log = addLog({
+        addLog({
           effect:
             positiveScript.semaforMode === "in"
               ? LogEffects.effect.device_semafor_in_scan
@@ -396,8 +405,6 @@ async function findPositiveScript(user: User) {
           scriptId: positiveScript.id,
         });
 
-        syncLogs({ logId: log?.id });
-
         status = "positive";
         break;
       }
@@ -405,12 +412,10 @@ async function findPositiveScript(user: User) {
   }
 
   if (status === "forbidden") {
-    const log = addLog({
+    addLog({
       effect: LogEffects.effect.device_forbidden_scan,
       userId: user.userId,
     });
-
-    syncLogs({ logId: log?.id });
   }
 
   return status as Status;

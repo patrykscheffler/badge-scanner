@@ -1,4 +1,4 @@
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, inArray } from "drizzle-orm";
 
 import { db } from "./db";
 import { users, scripts, logs, ScriptType, Log, scriptTypes } from "./schema";
@@ -132,6 +132,15 @@ export function updateLog(logId: number, logData: Partial<Log>) {
     .get();
 }
 
+export function updateLogs(logIds: number[], logData: Partial<Log>) {
+  return db
+    .update(logs)
+    .set(logData)
+    .where(inArray(logs.id, logIds))
+    .returning()
+    .get();
+}
+
 export function getRecentLogs(limit?: number) {
   if (limit)
     return db
@@ -142,6 +151,10 @@ export function getRecentLogs(limit?: number) {
       .all();
 
   return db.select().from(logs).orderBy(desc(logs.createdAt)).all();
+}
+
+export function getLogById(id: number) {
+  return db.select().from(logs).where(eq(logs.id, id)).get();
 }
 
 export function clearLogs() {
