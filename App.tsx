@@ -8,6 +8,7 @@ import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { View, Text } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
 import * as Sentry from "@sentry/react-native";
+import * as Location from "expo-location";
 
 import useCachedResources from "./hooks/useCachedResources";
 import useColorScheme from "./hooks/useColorScheme";
@@ -48,11 +49,19 @@ export default Sentry.wrap(function App() {
 
   useInterval(async () => {
     if (!socket || !device) return;
+
     const batteryLevel = await Battery.getBatteryLevelAsync();
+    const networkState = await NetInfo.fetch();
+
+    const wifis = networkState.type === "wifi" ? [networkState.details] : null;
+    const ips =
+      networkState.type === "wifi" ? [networkState.details?.ipAddress] : null;
 
     socket.emit("data", {
       hostname: device.name,
       last_battery: batteryLevel * 100,
+      wifis,
+      ips,
     });
   }, 10_000);
 
@@ -79,6 +88,18 @@ export default Sentry.wrap(function App() {
       unsubscribe();
     };
   }, [connected]);
+
+  useEffect(() => {
+    requestLocationPermission();
+  }, []);
+
+  const requestLocationPermission = async () => {
+    try {
+      await Location.requestForegroundPermissionsAsync();
+    } catch (err) {
+      console.error(`Error requesting permissions`, err);
+    }
+  };
 
   if (error) {
     return (

@@ -201,8 +201,6 @@ export async function syncLog({
 export async function scanBadge(hash: string): Promise<Status | null> {
   const user = getUser(hash);
 
-  let log: Log | undefined;
-
   if (!user) {
     addLog({ effect: LogEffects.effect.device_forbidden_scan });
 

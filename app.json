@@ -18,9 +18,7 @@
       "fallbackToCacheTimeout": 0,
       "url": "https://u.expo.dev/b5add87c-fbb7-4d22-9c61-3b38be17be14"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "icon": {
         "light": "./assets/images/icon-light.png",
@@ -31,6 +29,9 @@
       "bundleIdentifier": "eu.accred.badgescanner",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "entitlements": {
+        "com.apple.developer.networking.wifi-info": true
       }
     },
     "android": {
@@ -63,6 +64,13 @@
           "url": "https://sentry.uniqsoft.pl/",
           "project": "badge-scanner",
           "organization": "uniqsoft"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Aplikacja potrzebuje dostępu do Twojej lokalizacji, aby pobierać i wyświetlać niebezpieczeństwa w Twojej okolicy.",
+          "locationAlwaysAndWhenInUsePermission": "Aplikacja potrzebuje dostępu do Twojej lokalizacji, aby pobierać i wyświetlać niebezpieczeństwa w Twojej okolicy."
         }
       ]
     ],
