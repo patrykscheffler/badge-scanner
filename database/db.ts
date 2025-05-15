@@ -150,13 +150,13 @@ export function clearUserLogs(userId: number) {
   }
 }
 
-export const syncLogs = ({
+export async function syncLogs({
   logId,
   attempt = 0,
 }: {
   logId?: number;
   attempt?: number;
-}) => {
+}) {
   const socket = useStore.getState().socket;
 
   if (attempt >= 5 || !socket) return;
@@ -166,27 +166,23 @@ export const syncLogs = ({
 
   const logs = getUnsyncedLogs();
 
-  socket
-    .timeout(5000)
-    .emit(
-      "sync_logs",
-      deviceName,
-      logs,
-      (error: any, response: { status: "ok" | "error" }) => {
-        if (error) {
-          syncLogs({ logId, attempt: attempt + 1 });
-        } else {
-          if (response.status === "ok" && logId) {
-            updateLog(logId, { synced: true });
-          } else {
-            syncLogs({ logId, attempt: attempt + 1 });
-          }
-        }
-      }
-    );
-};
+  try {
+    const response = await socket
+      .timeout(5000)
+      .emitWithAck("sync_logs", deviceName, logs);
 
-export function scanBadge(hash: string): Status | null {
+    if (response.status === "ok" && logId) {
+      updateLog(logId, { synced: true });
+    } else {
+      return syncLogs({ logId, attempt: attempt + 1 });
+    }
+  } catch (e) {
+    // the server did not acknowledge the event in the given delay
+    return syncLogs({ logId, attempt: attempt + 1 });
+  }
+}
+
+export async function scanBadge(hash: string): Promise<Status | null> {
   const user = getUser(hash);
 
   let log: Log | undefined;
@@ -213,7 +209,7 @@ export function scanBadge(hash: string): Status | null {
   }
 
   if (user.accreditation === 1) {
-    const status = findPositiveScript(user);
+    const status = await findPositiveScript(user);
 
     return status as Status;
   }
@@ -256,7 +252,37 @@ export function syncUnsyncedLogs(attempt = 0) {
     );
 }
 
-function findPositiveScript(user: User): Status | undefined {
+async function validateScan({
+  userId,
+  scriptId,
+  attempt = 0,
+}: {
+  userId: number;
+  scriptId: number;
+  attempt?: number;
+}) {
+  const socket = useStore.getState().socket;
+  const device = useStore.getState().device;
+  const deviceName = device?.name;
+
+  if (attempt >= 5 || !socket) return false;
+
+  try {
+    const response = await socket.timeout(5000).emitWithAck("validate_scan", {
+      hostname: deviceName,
+      userId,
+      scriptId,
+    });
+
+    if (response.status === "ok") return true;
+    else return false;
+  } catch (e) {
+    // the server did not acknowledge the event in the given delay
+    return validateScan({ userId, scriptId, attempt: attempt + 1 });
+  }
+}
+
+async function findPositiveScript(user: User) {
   if (!user) return;
 
   const socket = useStore.getState().socket;
@@ -301,36 +327,6 @@ function findPositiveScript(user: User): Status | undefined {
   if (positiveScripts?.length > 0) {
     const connected = useStore.getState().connected;
 
-    const validateScan = ({
-      userId,
-      scriptId,
-      attempt = 0,
-    }: {
-      userId: number;
-      scriptId: number;
-      attempt?: number;
-    }) => {
-      if (attempt >= 5 || !socket) return false;
-
-      const device = useStore.getState().device;
-      const deviceName = device?.name;
-
-      socket
-        .timeout(5000)
-        .emit(
-          "validate_scan",
-          { hostname: deviceName, userId, scriptId },
-          (error: any, response: { status: "ok" | "error" }) => {
-            if (error) {
-              validateScan({ userId, scriptId, attempt: attempt + 1 });
-            } else {
-              if (response.status === "ok") return true;
-              else return false;
-            }
-          }
-        );
-    };
-
     for (let positiveScript of positiveScripts) {
       if (positiveScript.type === "positive") {
         const log = addLog({
@@ -357,7 +353,7 @@ function findPositiveScript(user: User): Status | undefined {
           break;
         }
 
-        const isScanValid = validateScan({
+        const isScanValid = await validateScan({
           userId: user.userId,
           scriptId: positiveScript.id,
         });
@@ -388,7 +384,7 @@ function findPositiveScript(user: User): Status | undefined {
           break;
         }
 
-        const isScanValid = validateScan({
+        const isScanValid = await validateScan({
           userId: user.userId,
           scriptId: positiveScript.id,
         });

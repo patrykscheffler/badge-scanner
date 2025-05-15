@@ -91,6 +91,7 @@ export function updateScripts(
     dateFrom: script.from ? new Date(script.from) : null,
     groupIds: script.script_groups_ids?.split(",").map(Number),
     propertyIds: script.script_properties_ids?.split(",").map(Number),
+    semaforMode: script.semafor_mode as "in" | "out" | null,
   }));
 
   db.transaction((tx) => {

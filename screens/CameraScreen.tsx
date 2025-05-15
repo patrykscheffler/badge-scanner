@@ -32,10 +32,10 @@ export default function CameraScreen({
   React.useEffect(() => {
     if (!lastScan) return;
 
-    (() => {
+    (async () => {
       playSound();
 
-      const status = scanBadge(lastScan);
+      const status = await scanBadge(lastScan);
 
       if (status) navigation.navigate("Modal", { status });
     })();

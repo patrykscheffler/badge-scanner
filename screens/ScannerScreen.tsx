@@ -26,8 +26,8 @@ export default function ScannerScreen({
   React.useEffect(() => {
     if (!lastScan) return;
 
-    (() => {
-      const status = scanBadge(lastScan);
+    (async () => {
+      const status = await scanBadge(lastScan);
 
       if (status) navigation.navigate("Modal", { status });
     })();
