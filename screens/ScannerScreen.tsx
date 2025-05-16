@@ -52,6 +52,7 @@ export default function ScannerScreen({
   const handleTextInput = (text: string) => {
     const scan = text.match(/\/g\/([^/]+)$/)?.[1];
     if (scan) setLastScan(scan);
+    else setLastScan(text);
 
     inputRef.current?.clear();
     inputRef.current?.focus();

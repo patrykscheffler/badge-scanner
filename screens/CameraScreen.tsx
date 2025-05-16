@@ -92,6 +92,7 @@ export default function CameraScreen({
   const handleBarCodeScanned = ({ data }: BarcodeScanningResult) => {
     const scan = data.match(/\/g\/([^/]+)$/)?.[1];
     if (scan) setLastScan(scan);
+    else setLastScan(data);
   };
 
   return (
