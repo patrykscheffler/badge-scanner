@@ -418,3 +418,28 @@ async function findPositiveScript(user: User) {
 
   return status as Status;
 }
+
+export async function resetDatabase() {
+  try {
+    clearScripts();
+    clearUsers();
+    clearLogs();
+
+    const socket = useStore.getState().socket;
+    const device = useStore.getState().device;
+    const deviceName = device?.name;
+
+    useStore.setState({
+      database: {
+        ...useStore.getState().database,
+        lastUpdate: new Date(),
+        users: 0,
+      },
+      event: null,
+    });
+
+    socket?.emit("introduce", "scanner", deviceName);
+  } catch (error) {
+    console.error("Error resetting database:", error);
+  }
+}

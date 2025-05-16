@@ -8,6 +8,7 @@ import QRCodeSvg from "../components/QRCodeSvg";
 import useStore from "../stores/useStore";
 import StatusBar from "../components/StatusBar";
 import { scanBadge } from "../database/db";
+import { useThemeColor } from "../components/Themed";
 
 export default function ScannerScreen({
   navigation,
@@ -20,6 +21,11 @@ export default function ScannerScreen({
   const connected = useStore((state) => state.connected);
   const isReady = useStore((state) => state.isReady);
   const device = useStore((state) => state.device);
+
+  const color = useThemeColor(
+    { light: tw.color("neutral-700"), dark: tw.color("neutral-200") },
+    "text"
+  );
 
   const scanning = isFocused && isReady;
 
@@ -70,7 +76,7 @@ export default function ScannerScreen({
           style={tw`absolute opacity-0`}
         />
         {scanning ? (
-          <QRCodeSvg style={{ width: 200, height: 220 }} />
+          <QRCodeSvg style={{ width: 200, height: 220 }} color={color} />
         ) : (
           <Text
             style={tw`text-2xl font-bold text-center text-black dark:text-white`}

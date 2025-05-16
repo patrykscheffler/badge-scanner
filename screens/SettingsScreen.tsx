@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   useColorScheme,
+  Button,
 } from "react-native";
 import tw, { useAppColorScheme } from "twrnc";
 import * as Application from "expo-application";
@@ -12,6 +13,7 @@ import { Feather } from "@expo/vector-icons";
 import { format, parseISO } from "date-fns";
 
 import useStore from "../stores/useStore";
+import { resetDatabase } from "../database/db";
 
 const SettingsScreen: React.FC = () => {
   const event = useStore((state) => state.event);
@@ -110,6 +112,11 @@ const SettingsScreen: React.FC = () => {
               )}
             </SettingsRow>
           </TouchableOpacity>
+        </SettingsBox>
+
+        <TextHeader>Debug</TextHeader>
+        <SettingsBox>
+          <Button title="Reset" onPress={resetDatabase} />
         </SettingsBox>
       </View>
 
