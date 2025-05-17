@@ -16,6 +16,13 @@
         "buildType": "apk"
       }
     },
+    "test": {
+      "channel": "development",
+      "environment": "development",
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "production": {
       "channel": "production",
       "autoIncrement": true,
