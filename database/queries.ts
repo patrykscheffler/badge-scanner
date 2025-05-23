@@ -3,6 +3,7 @@ import { eq, desc, sql } from "drizzle-orm";
 import { db } from "./db";
 import { users, scripts, logs, ScriptType, Log, scriptTypes } from "./schema";
 import { ScriptFromApi, UserFromApi } from "../types/api";
+import useStore from "../stores/useStore";
 
 //Users
 export function updateUsers(data: UserFromApi[]): { count: number } | false {
@@ -114,10 +115,13 @@ export function clearScripts() {
 
 //Logs
 export function addLog(logData: Partial<Log>) {
+  const eventId = useStore.getState().event?.id;
+
   return db
     .insert(logs)
     .values({
       ...logData,
+      eventId,
       createdAt: new Date(),
     })
     .returning()

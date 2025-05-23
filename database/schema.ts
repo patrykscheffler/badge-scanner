@@ -36,6 +36,7 @@ export const logs = sqliteTable("logs", {
   id: integer("id", { mode: "number" }).primaryKey({ autoIncrement: true }),
   userId: integer("user_id"),
   scriptId: integer("script_id"),
+  eventId: integer("event_id"),
   effect: integer("effect"),
   effectDetails: integer("effect_details"),
   createdAt: integer("created_at", { mode: "timestamp" }),
