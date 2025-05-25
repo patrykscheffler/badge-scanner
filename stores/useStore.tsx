@@ -13,6 +13,7 @@ interface AppState {
     description?: string;
   } | null;
   event?: {
+    id: number;
     name: string;
     color?: string;
     font_color?: string;
